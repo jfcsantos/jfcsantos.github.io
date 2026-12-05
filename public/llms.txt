@@ -1,0 +1,19 @@
+# João Santos
+
+> João Santos is a Software Engineer based in Portugal, working remotely. He has built web products since 2013, most recently at Automattic on Day One Journal (2024 to 2025) and Tumblr (2022 to 2024), and before that at Carlsberg Group, Bynder and Cancer Research UK. He specialises in React and TypeScript front ends, offline-first progressive web apps, and front-end architecture such as microfrontends and GraphQL.
+
+Contact: hello@joaofsantos.com
+
+## Pages
+
+- [Home](https://joaofsantos.com/): who João is, what he does, and his three most recent projects
+- [Work history](https://joaofsantos.com/work/): every role since 2013 with dates, responsibilities and technologies
+- [Case studies](https://joaofsantos.com/case-studies/): Day One Journal, Tumblr and the Carlsberg CRM
+- [Tech posts](https://joaofsantos.com/posts/): system design and front-end topics with interactive demos
+- [Tools](https://joaofsantos.com/tools/): side projects shared as usable tools
+- [Resume (PDF)](https://joaofsantos.com/assets/jsantos-cv.pdf)
+
+## Elsewhere
+
+- [LinkedIn](https://www.linkedin.com/in/joaofcsantos)
+- [GitHub](https://github.com/jfcsantos)

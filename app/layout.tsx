@@ -1,24 +1,43 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+
+import { JsonLd } from '@/components/JsonLd';
+import { site } from '@/content/data';
+import { defaultDescription, personSchema, siteUrl, websiteSchema } from '@/lib/seo';
+
 import './globals.css';
 
-const title = 'João Santos · Product Engineer';
-const description =
-  'Personal site for João Santos, a product engineer shaping resilient experiences for purpose-led teams.';
+const title = `${site.name} · ${site.role}`;
 
 export const metadata: Metadata = {
-  title,
-  description,
+  metadataBase: new URL(siteUrl),
+  title: { default: title, template: `%s · ${site.name}` },
+  description: defaultDescription,
+  authors: [{ name: site.name, url: siteUrl }],
+  creator: site.name,
+  alternates: { canonical: '/' },
   openGraph: {
     title,
-    description,
-    type: 'website'
-  }
+    description: defaultDescription,
+    url: '/',
+    siteName: site.name,
+    type: 'profile',
+    locale: 'en_GB'
+  },
+  twitter: { card: 'summary', title, description: defaultDescription },
+  robots: { index: true, follow: true, googleBot: { 'max-snippet': -1, 'max-image-preview': 'large' } }
+};
+
+export const viewport: Viewport = {
+  themeColor: '#bfe8dc'
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="app-body">{children}</body>
+      <body>
+        {children}
+        <JsonLd data={[personSchema, websiteSchema]} />
+      </body>
     </html>
   );
 }

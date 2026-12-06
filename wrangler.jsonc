@@ -1,6 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Lives in the account that owns the joaofsantos.com zone; deployed only by Workers Builds.
+  // Pinned so a CLI deploy from another login fails instead of landing in the wrong account.
+  "account_id": "82ad41652e23466141eef0a046f94c93",
   "name": "joaofsantos",
   "compatibility_date": "2026-12-05",
   // No "main": every route is a prerendered file in dist/. The assistant adds a Worker script later.

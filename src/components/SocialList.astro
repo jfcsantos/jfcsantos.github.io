@@ -1,0 +1,17 @@
+---
+/** Icon plus label: used in footers. */
+import { social } from '@/content/data';
+
+import Icon from './Icon.astro';
+---
+
+<div class="social-list">
+  {
+    social.map((item) => (
+      <a href={item.url} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined}>
+        <Icon name={item.key} />
+        <span>{item.label}</span>
+      </a>
+    ))
+  }
+</div>

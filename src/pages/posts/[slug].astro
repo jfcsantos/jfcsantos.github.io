@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+import Post from '@/layouts/Post.astro';
+
+export const getStaticPaths = (async () => {
+  const posts = (await getCollection('posts')).sort((a, b) => a.data.order - b.data.order);
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: { post, next: posts.length > 1 ? posts[(index + 1) % posts.length] : null }
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  next: CollectionEntry<'posts'> | null;
+}
+
+const { post, next } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<Post post={post} next={next} contents={headings.filter((h) => h.depth === 2)}>
+  <Content />
+</Post>

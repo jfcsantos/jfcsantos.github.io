@@ -1,0 +1,26 @@
+---
+import ContactFooter from '@/components/ContactFooter.astro';
+import Crumbs from '@/components/Crumbs.astro';
+import SideRail from '@/components/SideRail.astro';
+import TopBand from '@/components/TopBand.astro';
+import { site } from '@/content/data';
+import Base from '@/layouts/Base.astro';
+
+const description = `Get in touch with João Santos, Software Engineer. Email ${site.email}, or find him on LinkedIn and GitHub.`;
+---
+
+<Base title="Contact" description={description} path="/contact/">
+  <TopBand />
+  <main>
+    <header class="page-head t-navy">
+      <SideRail />
+      <Crumbs trail={[{ label: 'Home', url: '/' }, { label: 'Contact' }]} />
+      <h1>Say hello.</h1>
+      <p class="page-head__summary">
+        If you need a steady hand to launch something new, modernise a legacy product or scale a team, send me a
+        note. Tell me what you are working on and I will help chart the path forward.
+      </p>
+    </header>
+  </main>
+  <ContactFooter />
+</Base>

@@ -1,0 +1,62 @@
+---
+import ContactFooter from '@/components/ContactFooter.astro';
+import Crumbs from '@/components/Crumbs.astro';
+import Icon from '@/components/Icon.astro';
+import ScreenshotSlot from '@/components/ScreenshotSlot.astro';
+import SideRail from '@/components/SideRail.astro';
+import TopBand from '@/components/TopBand.astro';
+import { tools, toolsDraft } from '@/content/data';
+import Base from '@/layouts/Base.astro';
+import { breadcrumbSchema } from '@/lib/seo';
+
+const description = 'Side projects João Santos built for himself and now shares as tools you can open and use.';
+---
+
+<Base
+  title="Tools"
+  description={description}
+  path="/tools/"
+  draft={toolsDraft}
+  jsonLd={[
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Tools', path: '/tools/' }
+    ])
+  ]}
+>
+  <TopBand />
+  <main>
+    <header class="page-head t-navy">
+      <SideRail />
+      <Crumbs trail={[{ label: 'Home', url: '/' }, { label: 'Tools' }]} />
+      <h1>Tools</h1>
+      <p class="page-head__summary">Side projects I built for myself and now share.</p>
+    </header>
+    <div class="page-body page-body--list tools">
+      {
+        tools.map((tool, index) => (
+          <article class={index === 0 ? 'tool tool--featured' : 'tool'}>
+            <ScreenshotSlot label="Tool" image={tool.image} phone={false} />
+            <div class="tool__text">
+              <strong>{index === 0 ? 'Featured' : `0${index}`}</strong>
+              <h2>{tool.name}</h2>
+              <p>{tool.body}</p>
+              <span class="tool__stack">{tool.stack}</span>
+              <div class="tool__actions">
+                <a class="more-link" href={tool.url ?? '#'}>
+                  Open tool
+                  <Icon name="arrow" />
+                </a>
+                <a class="tool__source" href={tool.source ?? '#'}>
+                  <Icon name="github" />
+                  <span>Source</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </main>
+  <ContactFooter />
+</Base>

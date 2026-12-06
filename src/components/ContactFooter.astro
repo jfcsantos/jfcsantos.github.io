@@ -1,0 +1,12 @@
+---
+import { site } from '@/content/data';
+
+import SocialList from './SocialList.astro';
+---
+
+<footer class="footer">
+  <a class="email-pill" href={`mailto:${site.email}`}>
+    {site.email}
+  </a>
+  <SocialList />
+</footer>

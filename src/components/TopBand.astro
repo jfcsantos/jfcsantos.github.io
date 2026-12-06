@@ -1,0 +1,13 @@
+---
+/** The sea-coloured strip with the name at the top of every inner page. */
+import { site } from '@/content/data';
+
+import Menu from './Menu.astro';
+---
+
+<div class="band">
+  <a class="site-name" href="/">
+    {site.name}
+  </a>
+  <Menu />
+</div>

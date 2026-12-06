@@ -1,0 +1,61 @@
+---
+import '@/styles/globals.css';
+
+import JsonLd from '@/components/JsonLd.astro';
+import { site } from '@/content/data';
+import { defaultDescription, personSchema, siteUrl, websiteSchema } from '@/lib/seo';
+
+interface Props {
+  title?: string;
+  description?: string;
+  path: string;
+  type?: 'website' | 'article' | 'profile';
+  /** Draft pages still contain placeholders: keep them out of search results. */
+  draft?: boolean;
+  jsonLd?: object[];
+}
+
+const { title, description = defaultDescription, path, type = 'website', draft = false, jsonLd = [] } = Astro.props;
+
+const shareTitle = title ?? `${site.name} · ${site.role}`;
+const documentTitle = title ? `${title} · ${site.name}` : shareTitle;
+const canonical = `${siteUrl}${path}`;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#bfe8dc" />
+    <title>{documentTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="author" href={siteUrl} />
+    <meta name="author" content={site.name} />
+    <meta name="creator" content={site.name} />
+    {
+      draft ? (
+        <meta name="robots" content="noindex, follow" />
+      ) : (
+        <>
+          <meta name="robots" content="index, follow" />
+          <meta name="googlebot" content="max-image-preview:large, max-snippet:-1" />
+        </>
+      )
+    }
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:type" content={type} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={shareTitle} />
+    <meta name="twitter:description" content={description} />
+  </head>
+  <body>
+    <slot />
+    {jsonLd.length > 0 ? <JsonLd data={jsonLd} /> : null}
+    <JsonLd data={[personSchema, websiteSchema]} />
+  </body>
+</html>

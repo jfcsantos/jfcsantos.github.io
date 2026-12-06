@@ -1,0 +1,48 @@
+---
+import ContactFooter from '@/components/ContactFooter.astro';
+import Crumbs from '@/components/Crumbs.astro';
+import SideRail from '@/components/SideRail.astro';
+import TopBand from '@/components/TopBand.astro';
+import { projects } from '@/content/data';
+import Base from '@/layouts/Base.astro';
+import { breadcrumbSchema } from '@/lib/seo';
+
+const description =
+  'Case studies from João Santos: Day One Journal and Tumblr at Automattic, and the Carlsberg Group CRM. What the problem was, what I built, and what I would do differently.';
+---
+
+<Base
+  title="Case studies"
+  description={description}
+  path="/case-studies/"
+  jsonLd={[
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Case studies', path: '/case-studies/' }
+    ])
+  ]}
+>
+  <TopBand />
+  <main>
+    <header class="page-head t-navy">
+      <SideRail />
+      <Crumbs trail={[{ label: 'Home', url: '/' }, { label: 'Case studies' }]} />
+      <h1>Case studies</h1>
+      <p class="page-head__summary">How the work in my previous roles got done.</p>
+    </header>
+    <div class="page-body page-body--list">
+      <div class="rows">
+        {
+          projects.map((project) => (
+            <a href={`/case-studies/${project.slug}/`} style="text-decoration: none">
+              <span class="rows__when">{project.when}</span>
+              <span class="rows__name">{project.name}</span>
+              <span class="rows__line">{project.summary}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </main>
+  <ContactFooter />
+</Base>

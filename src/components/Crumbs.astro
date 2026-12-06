@@ -1,0 +1,18 @@
+---
+interface Props {
+  trail: { label: string; url?: string }[];
+}
+
+const { trail } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  {
+    trail.map((item, index) => (
+      <span>
+        {index > 0 ? ' / ' : null}
+        {item.url ? <a href={item.url}>{item.label}</a> : item.label}
+      </span>
+    ))
+  }
+</nav>

@@ -1,0 +1,81 @@
+---
+import ContactFooter from '@/components/ContactFooter.astro';
+import Crumbs from '@/components/Crumbs.astro';
+import SideRail from '@/components/SideRail.astro';
+import TopBand from '@/components/TopBand.astro';
+import { site } from '@/content/data';
+import portfolio from '@/content/portfolio.json';
+import Base from '@/layouts/Base.astro';
+import { breadcrumbSchema } from '@/lib/seo';
+
+const description =
+  'Full work history of João Santos, Software Engineer: Automattic (Day One, Tumblr), Carlsberg Group, Bynder, Cancer Research UK, Mass1, Encore Tickets and HP, from 2013 to today.';
+
+const parseYear = (label: string): number => {
+  const match = label.match(/(20\d{2}|19\d{2})/);
+  return match ? parseInt(match[1], 10) : 0;
+};
+
+const companies = [...portfolio]
+  .map((company) => ({
+    ...company,
+    latestYear: company.roles.reduce((max, role) => Math.max(max, parseYear(role.date)), 0)
+  }))
+  .sort((a, b) => b.latestYear - a.latestYear || a.company.localeCompare(b.company));
+---
+
+<Base
+  title="Work history"
+  description={description}
+  path="/work/"
+  jsonLd={[
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Work history', path: '/work/' }
+    ])
+  ]}
+>
+  <TopBand />
+  <main>
+    <header class="page-head t-navy">
+      <SideRail />
+      <Crumbs trail={[{ label: 'Home', url: '/' }, { label: 'Work history' }]} />
+      <h1>Work history</h1>
+      <p class="page-head__summary">
+        Every role since 2013, from e-commerce and non-profits to social media. <a href={site.resume}>Resume (PDF)</a>
+      </p>
+    </header>
+    <div class="page-body page-body--list">
+      {
+        companies.map((company) => (
+          <section class="block">
+            <h2>
+              {company.website ? (
+                <a href={company.website.url} target="_blank" rel="noreferrer">
+                  {company.company}
+                </a>
+              ) : (
+                company.company
+              )}
+            </h2>
+            <div>
+              {company.roles.map((role) => (
+                <div class="role">
+                  <h3>{role.title}</h3>
+                  <div class="role__when">{role.date}</div>
+                  <div set:html={role.introHtml} />
+                  <div class="chips">
+                    {role.categories.map((category) => (
+                      <span>{category}</span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </main>
+  <ContactFooter />
+</Base>

@@ -1,0 +1,28 @@
+---
+/** Bare icons only: used in the side rail and inside the menu. */
+import { social } from '@/content/data';
+
+import Icon from './Icon.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class={className}>
+  {
+    social.map((item) => (
+      <a
+        class="icon-link"
+        href={item.url}
+        aria-label={item.label}
+        target={item.external ? '_blank' : undefined}
+        rel={item.external ? 'noreferrer' : undefined}
+      >
+        <Icon name={item.key} />
+      </a>
+    ))
+  }
+</div>

@@ -1,0 +1,59 @@
+---
+/**
+ * A browser frame (and optional phone frame) for a product screenshot.
+ * Pass `image` / `mobileImage` to show real screenshots; without them a
+ * labelled placeholder is drawn.
+ */
+interface Props {
+  label: string;
+  image?: string;
+  mobileImage?: string;
+  phone?: boolean;
+  wide?: boolean;
+}
+
+const { label, image, mobileImage, phone = true, wide = false } = Astro.props;
+---
+
+<div class={wide ? 'shot shot--wide' : 'shot'}>
+  <div class="shot__browser">
+    <div class="shot__bar" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    {
+      image ? (
+        <img class="shot__image" src={image} alt={`${label} screenshot`} />
+      ) : (
+        <div class="shot__placeholder">
+          <div class="shot__skeleton" aria-hidden="true">
+            <i />
+            <div>
+              <i />
+              <i />
+              <i />
+            </div>
+          </div>
+          <span class="shot__label">[{label.toUpperCase()} SCREENSHOT]</span>
+        </div>
+      )
+    }
+  </div>
+  {
+    phone ? (
+      <div class="shot__phone">
+        {mobileImage ? (
+          <img class="shot__image" src={mobileImage} alt={`${label} on a phone`} />
+        ) : (
+          <>
+            <i aria-hidden="true" />
+            <i aria-hidden="true" />
+            <i aria-hidden="true" />
+            <span>[MOBILE]</span>
+          </>
+        )}
+      </div>
+    ) : null
+  }
+</div>

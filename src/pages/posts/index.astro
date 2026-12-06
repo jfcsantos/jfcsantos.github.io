@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+
+import ContactFooter from '@/components/ContactFooter.astro';
+import Crumbs from '@/components/Crumbs.astro';
+import SideRail from '@/components/SideRail.astro';
+import TopBand from '@/components/TopBand.astro';
+import Base from '@/layouts/Base.astro';
+import { breadcrumbSchema } from '@/lib/seo';
+
+const description =
+  'Tech posts by João Santos: system design and front-end topics explained with diagrams and demos you can play with.';
+
+const posts = (await getCollection('posts')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Tech posts"
+  description={description}
+  path="/posts/"
+  jsonLd={[
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Posts', path: '/posts/' }
+    ])
+  ]}
+>
+  <TopBand />
+  <main>
+    <header class="page-head t-blue">
+      <SideRail />
+      <Crumbs trail={[{ label: 'Home', url: '/' }, { label: 'Posts' }]} />
+      <h1>Tech posts</h1>
+      <p class="page-head__summary">System design and other topics, explained with diagrams you can play with.</p>
+    </header>
+    <div class="page-body page-body--list">
+      <div class="rows">
+        {
+          posts.map((post) => (
+            <a href={`/posts/${post.id}/`} style="text-decoration: none">
+              <span class="rows__when">{post.data.topic}</span>
+              <span class="rows__name">{post.data.title}</span>
+              <span class="rows__line">{post.data.summary}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </main>
+  <ContactFooter />
+</Base>

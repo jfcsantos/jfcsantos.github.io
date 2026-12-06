@@ -1,0 +1,125 @@
+---
+import Icon from '@/components/Icon.astro';
+import Menu from '@/components/Menu.astro';
+import RoomStack from '@/components/RoomStack.astro';
+import ScreenshotSlot from '@/components/ScreenshotSlot.astro';
+import SideRail from '@/components/SideRail.astro';
+import SocialList from '@/components/SocialList.astro';
+import { doors, earlierRoles, projects, services, site } from '@/content/data';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base path="/" type="profile">
+  <Menu />
+  <main>
+    <RoomStack>
+      <section class="room room--hero t-sea" aria-labelledby="hero-title">
+        <SideRail full />
+        <a class="site-name" href="/">
+          {site.name}
+        </a>
+        <h1 class="hero__sentence" id="hero-title">
+          Hi, I&apos;m João, a {site.role}. Scroll for my <a href="#work">work</a>, read the{' '}
+          <a href="/case-studies/">case studies</a>, dig into my <a href="/posts/">posts</a> on system design, or
+          try the <a href="/tools/">tools</a> I&apos;ve built.
+        </h1>
+        <p class="hero__psst">*psst, Links are in the sentence</p>
+      </section>
+
+      <section class="room t-paper" aria-labelledby="services-title">
+        <div class="label" id="services-title">
+          What I do
+        </div>
+        <h2 class="statement">I help product teams ship front ends that hold up in real use.</h2>
+        <div class="services">
+          {
+            services.map((service) => (
+              <div>
+                <h3>{service.title}</h3>
+                <p>{service.body}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      {
+        projects.map((project, index) => (
+          <section
+            id={index === 0 ? 'work' : undefined}
+            class={`room project t-${project.theme}`}
+            aria-labelledby={`${project.slug}-title`}
+          >
+            <div class="room__head">
+              {project.when} · {project.company}
+            </div>
+            <div class="project__body">
+              <div class="project__text">
+                <h2 id={`${project.slug}-title`}>{project.name}</h2>
+                <p>{project.blurb}</p>
+                <div class="project__stack">{project.stack}</div>
+                <a class="more-link" href={`/case-studies/${project.slug}/`}>
+                  Read the case study
+                  <Icon name="arrow" />
+                </a>
+              </div>
+              <ScreenshotSlot label={project.name} image={project.image} mobileImage={project.mobileImage} />
+            </div>
+          </section>
+        ))
+      }
+
+      <section class="room t-paper" aria-labelledby="earlier-title">
+        <h2 class="label" id="earlier-title">
+          Before that
+        </h2>
+        <div class="rows">
+          {
+            earlierRoles.map((role) => (
+              <div>
+                <span class="rows__when">{role.when}</span>
+                <span class="rows__name">{role.company}</span>
+                <span class="rows__line">{role.line}</span>
+              </div>
+            ))
+          }
+        </div>
+        <p>
+          Nine roles, seven companies, twelve years. <a href="/work/">See the full history</a>
+        </p>
+      </section>
+
+      <section class="room t-navy" aria-labelledby="more-title">
+        <h2 class="statement" id="more-title">
+          Three more places to look.
+        </h2>
+        <div class="doors">
+          {
+            doors.map((door) => (
+              <a class={`door t-${door.theme}`} href={door.url}>
+                <h3>{door.title}</h3>
+                <span>
+                  {door.body}
+                  <Icon name="arrow" />
+                </span>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="room t-sea" id="contact" aria-labelledby="contact-title">
+        <p>{site.location}</p>
+        <div>
+          <h2 class="hello" id="contact-title">
+            Say hello.
+          </h2>
+          <a class="email-pill" href={`mailto:${site.email}`}>
+            {site.email}
+          </a>
+        </div>
+        <SocialList />
+      </section>
+    </RoomStack>
+  </main>
+</Base>

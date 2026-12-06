@@ -1,43 +1,44 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-The site runs on Next.js with the App Router and is exported as static HTML. The home page (`app/page.tsx`) is a single scroll of full-screen "rooms". Inner pages are the full work history (`app/work`), case studies (`app/case-studies`, one page per entry in `projects`), tech posts (`app/posts`, one folder per post), tools (`app/tools`) and contact (`app/contact`). Layout, default metadata and site-wide structured data live in `app/layout.tsx`; `app/robots.ts` and `app/sitemap.ts` generate the crawler files. Shared UI is in `components/` (menu, side rail, screenshot frame, page header and footer, post shell). All copy, links and placeholders live in `content/data.ts`; SEO helpers live in `lib/seo.ts`. Static assets belong in `public/`. `TODO.md` lists every placeholder still to be filled.
+The site runs on Astro and is built as static HTML, served by the Cloudflare Worker `joaofsantos` (static assets only, deployed by Workers Builds; see `wrangler.jsonc`). The home page (`src/pages/index.astro`) is a single scroll of full-screen "rooms". Inner pages are the full work history (`src/pages/work.astro`), case studies (`src/pages/case-studies/`, one page per entry in `projects`), tech posts (`src/pages/posts/`, rendered from the MDX files in `src/content/posts/`), tools (`src/pages/tools.astro`) and contact (`src/pages/contact.astro`). The document head, metadata and site-wide structured data live in `src/layouts/Base.astro`; `src/layouts/Post.astro` frames a post; `src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` generate the crawler files. Shared UI is in `src/components/` (menu, side rail, screenshot frame, page header and footer). Copy, links and placeholders live in `src/content/data.ts`, posts in `src/content/posts/*.mdx` (schema in `src/content.config.ts`); SEO helpers live in `src/lib/seo.ts`. Static assets belong in `public/`. `TODO.md` lists every placeholder still to be filled.
 
 ## Build, Test, and Development Commands
-- `npm install` — Install dependencies for Next.js, React, and TypeScript.
-- `npm run dev` — Launch the local dev server at `http://localhost:3000` with fast refresh.
-- `npm run build` — Create the static export in `out/` (configured via `output: 'export'`).
-- `npm run lint` — Run `next lint` using the Next.js ESLint config.
-Before pushing changes, run `npm run build` and open the generated `out/index.html` (or serve the folder with `npx serve out`) to ensure the exported version works for GitHub Pages.
+- `npm install` — Install dependencies for Astro, React, and TypeScript.
+- `npm run dev` — Launch the Astro dev server at `http://localhost:4321`.
+- `npm run check` — Type-check `.astro`, `.ts` and `.mdx` files with `astro check`.
+- `npm run build` — Build the static site into `dist/`.
+- `npm run preview` — Serve `dist/` through `wrangler dev` on port 1337, the same way the Worker serves it.
+There is deliberately no deploy script: the Worker lives in a different Cloudflare account from the local `wrangler` login, and Workers Builds deploys it from GitHub.
 
 ## Coding Style & Naming Conventions
-Use TypeScript throughout `app/`, `components/`, and `content/`. Components stay minimal—prefer server components and inline logic over complex state. Styling lives in `app/globals.css` and is driven by a few custom properties at the top of the file: six colours (sea, navy, coral, blue, paper, mist), one typeface (Space Grotesk, self-hosted), one page gutter and one corner radius. The system is documented, with live examples, in the design system post (`app/posts/design-system`); update that post when a token or component changes. Only client components (`Menu`, `RoomStack`, `RoundRobinDemo`) use state; every page must still read correctly without JavaScript. Keep filenames short and descriptive (`page.tsx`, `work/page.tsx`, `SiteHeader.tsx`).
+Use TypeScript throughout `src/`. Components are `.astro` files rendered at build time; React is only for interactive islands such as `RoundRobinDemo`, hydrated with a `client:` directive. Styling lives in `src/styles/globals.css` and is driven by a few custom properties at the top of the file: six colours (sea, navy, coral, blue, paper, mist), one typeface (Space Grotesk, self-hosted), one page gutter and one corner radius. The system is documented, with live examples, in the design system post (`src/content/posts/design-system.mdx`); update that post when a token or component changes. `Menu` and `RoomStack` use small inline scripts and `RoundRobinDemo` is the only React island; every page must still read correctly without JavaScript. Keep filenames short and descriptive (`index.astro`, `work.astro`, `TopBand.astro`).
 
 ## Testing Guidelines
-There is no automated suite yet, so rely on manual walkthroughs. Confirm the landing view fills the viewport, scales from mobile to desktop, and all action links open the correct destinations. When editing `content/data.ts`, verify the build still succeeds and every link resolves (email, PDF, external profiles). Run `npm run lint` to catch unused imports or type mismatches.
+There is no automated suite yet, so rely on manual walkthroughs. Confirm the landing view fills the viewport, scales from mobile to desktop, and all action links open the correct destinations. When editing `src/content/data.ts`, verify the build still succeeds and every link resolves (email, PDF, external profiles). Run `npm run check` to catch unused imports or type mismatches.
 
 ## Commit & Pull Request Guidelines
 Continue using concise, imperative commit subjects (e.g., `Adjust landing spacing`, `Update contact link`) with extra context in the body when helpful. Pull requests should outline the change, include device/browser checks, and attach screenshots or recordings because visual tweaks dominate this project. Link to any related issues and flag follow-up tasks.
 
 ## Content & Asset Updates
-Update copy, menu links, projects, posts and tools in `content/data.ts`. Entries marked `draft: true` are built but kept out of search results and the sitemap until their placeholders are filled. Work history pulls from `public/assets/portfolio.json`; keep the structure intact (`introText`, `itemDetails`) so the experience cards can be generated automatically. Store downloadable assets in `public/assets/` and reuse filenames to avoid breaking bookmarks. If you add imagery, place it under `public/images/` and optimise file sizes to keep load times sharp.
+Update copy, menu links, projects and tools in `src/content/data.ts`, and posts in `src/content/posts/`. Entries marked `draft: true` are built but kept out of search results and the sitemap until their placeholders are filled. Work history pulls from `src/content/portfolio.json`; keep the structure intact (`company`, `roles`) so the experience cards can be generated automatically. Store downloadable assets in `public/assets/` and reuse filenames to avoid breaking bookmarks. If you add imagery, place it under `public/images/` and optimise file sizes to keep load times sharp.
 
 ## Redesign Handoff (branch `redesign/atlantic-rooms`)
 
 This section records the redesign work so a coding session can pick it up. Delete it once the branch is merged and the notes are stale.
 
 ### State of the branch
-- A few commits on top of `master`, pushed, **not merged**, no pull request yet. The live site deploys only from `master`, so it is unchanged.
-- `npm run build` passes. Six pages were screenshotted at 1440px and 390px wide, plus the open menu, with no console errors.
-- Not tested: the room stacking while actually scrolling, keyboard use of the menu, and `npm run lint` (there is no ESLint config in the repo, so it prompts interactively; the lint step inside `next build` passes).
-- GitHub reports 79 known vulnerabilities in existing dependencies on `master` (Next 14.2.x era). Not addressed here.
+- Several commits on top of `master`, pushed, **not merged**, no pull request yet. The live site still deploys from `master` (GitHub Pages), so it is unchanged.
+- The site moved from Next 14 to Astro 7 for hosting on Cloudflare Workers. Head tags, JSON-LD, `sitemap.xml` and `robots.txt` match the Next build; the menu is now a native `<dialog>`.
+- `npm run check` and `npm run build` pass. Room stacking while scrolling, keyboard use of the menu and the round-robin demo were checked in a headless browser.
+- The Workers Builds project and the go-live steps (custom domain, `www` redirect, turning GitHub Pages off) still need doing in the Cloudflare dashboard.
 
 ### What was built
-- **Home (`app/page.tsx`)**: eight full-screen "rooms" inside `RoomStack`: the hero sentence, What I do, three project rooms (Day One Journal, Tumblr, Carlsberg CRM), Before that, three doors to the other sections, and Say hello. Project rooms show only dates, name, one paragraph, the stack and a link; the detail lives in the case study.
+- **Home (`src/pages/index.astro`)**: eight full-screen "rooms" inside `RoomStack`: the hero sentence, What I do, three project rooms (Day One Journal, Tumblr, Carlsberg CRM), Before that, three doors to the other sections, and Say hello. Project rooms show only dates, name, one paragraph, the stack and a link; the detail lives in the case study.
 - **Navigation**: there is no header bar. The hero sentence contains the four links; `Menu` is a small fixed disc that opens a full-screen overlay; `SideRail` puts bare contact icons on the left edge of each page's first screen.
 - **Inner pages**: `/case-studies/` and `/case-studies/[slug]/` (generated from `projects`), `/posts/`, `/posts/load-balancing/` (with `RoundRobinDemo`), `/posts/design-system/`, `/tools/`, plus `/work/`, `/contact/` and the 404 restyled.
-- **SEO**: per-page titles, descriptions and canonicals via `pageMetadata` in `lib/seo.ts`; `Person`, `WebSite`, `TechArticle` and breadcrumb JSON-LD; `app/sitemap.ts`; `app/robots.ts` naming search and AI crawlers (OAI-SearchBot, ChatGPT-User, GPTBot, Claude-SearchBot, Claude-User, ClaudeBot and others); `public/llms.txt`.
-- **Drafts**: anything with `draft: true` in `content/data.ts` (all three case studies, both posts) and the Tools page (`toolsDraft`) is built but served `noindex` and left out of the sitemap, because it still contains `[BRACKETED]` placeholders. The home page cannot be hidden this way; it has no placeholder text left, only placeholder screenshot frames.
+- **SEO**: per-page titles, descriptions and canonicals via the props of `src/layouts/Base.astro`; `Person`, `WebSite`, `TechArticle` and breadcrumb JSON-LD; `src/pages/sitemap.xml.ts`; `src/pages/robots.txt.ts` naming search and AI crawlers (OAI-SearchBot, ChatGPT-User, GPTBot, Claude-SearchBot, Claude-User, ClaudeBot and others); `public/llms.txt`.
+- **Drafts**: anything with `draft: true` in `src/content/data.ts` (all three case studies) or in a post's frontmatter (both posts), and the Tools page (`toolsDraft`), is built but served `noindex` and left out of the sitemap, because it still contains `[BRACKETED]` placeholders. The home page cannot be hidden this way; it has no placeholder text left, only placeholder screenshot frames.
 - **`TODO.md`**: every placeholder and missing section, grouped by page, with the field or file to edit.
 
 ### Design decisions already made (do not reopen without asking)

@@ -1,0 +1,16 @@
+---
+/** The quiet column of contact icons on the left edge of a page's first screen. */
+import SocialIcons from './SocialIcons.astro';
+
+interface Props {
+  full?: boolean;
+}
+
+const { full = false } = Astro.props;
+---
+
+<div class={full ? 'rail rail--full' : 'rail'}>
+  <SocialIcons class="rail__icons" />
+  <span class="rail__line" aria-hidden="true"></span>
+  {full ? <span class="rail__year">© {new Date().getFullYear()}</span> : null}
+</div>

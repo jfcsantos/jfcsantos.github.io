@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Lives in the account that owns the joaofsantos.com zone; deployed only by Workers Builds.
+  "name": "joaofsantos",
+  "compatibility_date": "2026-12-05",
+  // No "main": every route is a prerendered file in dist/. The assistant adds a Worker script later.
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": { "enabled": true }
+}

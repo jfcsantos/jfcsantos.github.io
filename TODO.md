@@ -1,7 +1,7 @@
 # To do before this redesign goes live
 
 Everything in `[SQUARE BRACKETS]` on the site is a placeholder. Almost all of it lives in
-`content/data.ts`; the rest is noted below with its file.
+`src/content/data.ts`; the rest is noted below with its file.
 
 ## Must fix before merging to `master`
 
@@ -9,10 +9,10 @@ The home page cannot be hidden from search engines. It no longer shows any place
 screenshot frames, but its wording has not been confirmed with you.
 
 - [ ] Check the wording:
-  - [ ] Hero sentence and the "Software Engineer" label (`app/page.tsx`, `site.role`)
+  - [ ] Hero sentence and the "Software Engineer" label (`src/pages/index.astro`, `site.role`)
   - [ ] "What I do": the headline and the four areas (`services`)
   - [ ] The three project blurbs (`projects[].blurb`)
-  - [ ] "Nine roles, seven companies, twelve years." (`app/page.tsx`)
+  - [ ] "Nine roles, seven companies, twelve years." (`src/pages/index.astro`)
   - [ ] The one-line descriptions under "Before that" (`earlierRoles`)
 - [ ] Confirm the LinkedIn and GitHub URLs in `social` (copied from the old site)
 - [ ] Confirm `public/assets/jsantos-cv.pdf` is the current resume
@@ -23,10 +23,10 @@ screenshot frames, but its wording has not been confirmed with you.
 - [ ] Day One Journal: desktop and phone screenshots (`projects[].image`, `mobileImage`)
 - [ ] Tumblr: desktop and phone screenshots
 - [ ] Carlsberg CRM: desktop and phone screenshots
-- [ ] A social sharing image, 1200 × 630, then add it to `openGraph.images` in `app/layout.tsx`
-- [ ] Optional: swap the generic LinkedIn and GitHub icons in `components/Icon.tsx` for the official marks
+- [ ] A social sharing image, 1200 × 630, then add an `og:image` tag in `src/layouts/Base.astro`
+- [ ] Optional: swap the generic LinkedIn and GitHub icons in `src/components/Icon.astro` for the official marks
 
-Put images under `public/images/` and set the path in `content/data.ts`; the placeholder frame is replaced automatically.
+Put images under `public/images/` and set the path in `src/content/data.ts`; the placeholder frame is replaced automatically.
 
 ## Case studies (currently drafts, hidden from search)
 
@@ -39,12 +39,12 @@ For each of Day One Journal, Tumblr and Carlsberg CRM in `projects`:
 - [ ] Outcome, three metrics (`outcome`)
 - [ ] Hardest problem, as a paragraph (`hardest`)
 - [ ] What I'd do differently (`differently`)
-- [ ] The "Try it" interactive demo (`app/case-studies/[slug]/page.tsx`)
+- [ ] The "Try it" interactive demo (`src/pages/case-studies/[slug].astro`)
 - [ ] Remove `draft: true` when the page is complete
 
 ## Tech posts (currently drafts, hidden from search)
 
-Load balancing (`app/posts/load-balancing/page.tsx`):
+Load balancing (`src/content/posts/load-balancing.mdx`):
 
 - [ ] Opening paragraph
 - [ ] "Why balance load at all" text and the diagram
@@ -53,12 +53,12 @@ Load balancing (`app/posts/load-balancing/page.tsx`):
 - [ ] The three takeaways
 - [ ] Reading time, last reviewed, level
 
-The design system behind this site (`app/posts/design-system/page.tsx`):
+The design system behind this site (`src/content/posts/design-system.mdx`):
 
 - [ ] Opening paragraph
 - [ ] Reading time, last reviewed
 
-For both: remove `draft: true` in `posts` when done. More posts: add an entry to `posts` and a page under `app/posts/`.
+For both: remove `draft: true` from the post's frontmatter when done. More posts: add an `.mdx` file under `src/content/posts/`.
 
 ## Tools (currently a draft, hidden from search)
 
@@ -83,7 +83,7 @@ Still to do, and only you can do these:
 - [ ] Do the same in Bing Webmaster Tools
 - [ ] Link to `https://joaofsantos.com` from your LinkedIn and GitHub profiles, using the same name everywhere
 - [ ] Publish the case studies and posts. Real, specific writing is what gets a site cited; the technical setup only makes it readable.
-- [ ] When a post is published, add `datePublished` and `dateModified` to `articleSchema` in `lib/seo.ts`
+- [ ] When a post is published, add `datePublished` and `dateModified` to `articleSchema` in `src/lib/seo.ts`
 - [ ] Keep `public/llms.txt` in step with the pages that exist
 
 None of this guarantees a ranking or a citation. It removes the technical reasons you would be left out.

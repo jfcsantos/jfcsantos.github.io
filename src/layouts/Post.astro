@@ -1,0 +1,79 @@
+---
+/** Shared frame for a tech post: header, contents list, article body, next post. */
+import type { CollectionEntry } from 'astro:content';
+
+import ContactFooter from '@/components/ContactFooter.astro';
+import Crumbs from '@/components/Crumbs.astro';
+import SideRail from '@/components/SideRail.astro';
+import TopBand from '@/components/TopBand.astro';
+import { articleSchema, breadcrumbSchema } from '@/lib/seo';
+
+import Base from './Base.astro';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  next: CollectionEntry<'posts'> | null;
+  contents: { slug: string; text: string }[];
+}
+
+const { post, next, contents } = Astro.props;
+const path = `/posts/${post.id}/`;
+const facts = [{ label: 'Topic', value: post.data.topic }, ...post.data.facts];
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  path={path}
+  type="article"
+  draft={post.data.draft}
+  jsonLd={[
+    articleSchema({ title: post.data.title, description: post.data.summary, path }),
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Posts', path: '/posts/' },
+      { name: post.data.title, path }
+    ])
+  ]}
+>
+  <TopBand />
+  <main>
+    <article>
+      <header class="page-head t-blue">
+        <SideRail />
+        <Crumbs trail={[{ label: 'Home', url: '/' }, { label: 'Posts', url: '/posts/' }, { label: post.data.title }]} />
+        <h1>{post.data.title}</h1>
+        <p class="page-head__summary">{post.data.summary}</p>
+        <dl class="facts">
+          {
+            facts.map((fact) => (
+              <div>
+                <strong>{fact.label}</strong>
+                {fact.value}
+              </div>
+            ))
+          }
+        </dl>
+      </header>
+      <div class="page-body post">
+        <nav class="post__toc" aria-label="In this post">
+          <strong>In this post</strong>
+          {contents.map((item) => <a href={`#${item.slug}`}>{item.text}</a>)}
+        </nav>
+        <div class="prose"><slot /></div>
+      </div>
+    </article>
+    {
+      next ? (
+        <a class="next-band t-coral" href={`/posts/${next.id}/`}>
+          <span>
+            <strong>Next post</strong>
+            <span class="next-band__title">{next.data.title}</span>
+          </span>
+          <span class="next-band__more">All posts</span>
+        </a>
+      ) : null
+    }
+  </main>
+  <ContactFooter />
+</Base>

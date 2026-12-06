@@ -1,0 +1,62 @@
+---
+title: Load balancing
+topic: System design
+summary: How traffic gets shared across servers, and what happens when one of them falls over.
+description: How traffic gets shared across servers, and what happens when one of them falls over. With a round-robin demo you can run.
+order: 1
+facts:
+  - label: Reading time
+    value: "[N MINUTES]"
+  - label: Last reviewed
+    value: "[MONTH YEAR]"
+  - label: Level
+    value: "[WHO IT IS FOR]"
+draft: true
+---
+
+import { RoundRobinDemo } from '@/components/RoundRobinDemo';
+
+<p class="lede">[OPENING PARAGRAPH: THE PROBLEM IN PLAIN WORDS, AND WHY IT CAME UP FOR YOU]</p>
+
+## Why balance load at all
+
+[TWO OR THREE PARAGRAPHS]
+
+<div class="slot slot--plain">[DIAGRAM: CLIENTS, LOAD BALANCER, SERVERS]</div>
+
+## Round robin, live
+
+Each request goes to the next server in line. Send a few and watch the work spread out.
+
+<RoundRobinDemo client:visible />
+
+## The idea in code
+
+[ONE PARAGRAPH INTRODUCING THE SNIPPET]
+
+```js
+let next = 0;
+
+function pickServer(servers) {
+  const server = servers[next];
+  next = (next + 1) % servers.length;
+  return server;
+}
+```
+
+## When a server fails
+
+[TWO PARAGRAPHS: HEALTH CHECKS, AND WHAT THE BALANCER DOES NEXT]
+
+## Trade-offs
+
+[WHEN ROUND ROBIN IS ENOUGH, AND WHEN IT IS NOT]
+
+<div class="note">
+  <strong>The short version</strong>
+  <ul>
+    <li>[TAKEAWAY ONE]</li>
+    <li>[TAKEAWAY TWO]</li>
+    <li>[TAKEAWAY THREE]</li>
+  </ul>
+</div>

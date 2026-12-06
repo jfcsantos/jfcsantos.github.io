@@ -1,0 +1,41 @@
+---
+import { menuLinks, site } from '@/content/data';
+
+import Icon from './Icon.astro';
+import SocialIcons from './SocialIcons.astro';
+---
+
+<button
+  type="button"
+  class="menu-button"
+  aria-label="Menu"
+  aria-haspopup="dialog"
+  aria-controls="site-menu"
+  data-menu-open
+>
+  <Icon name="menu" />
+</button>
+
+<dialog class="menu" id="site-menu" aria-label="Menu">
+  <div class="menu__top">
+    <a class="menu__name" href="/">
+      {site.name}
+    </a>
+    <button type="button" class="menu-button menu-button--inline" aria-label="Close menu" data-menu-close autofocus>
+      <Icon name="close" />
+    </button>
+  </div>
+  <nav aria-label="Main" class="menu__links">
+    {menuLinks.map((link) => <a href={link.url}>{link.label}</a>)}
+  </nav>
+  <SocialIcons class="menu__social" />
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#site-menu');
+  if (dialog) {
+    document.querySelector('[data-menu-open]')?.addEventListener('click', () => dialog.showModal());
+    dialog.querySelector('[data-menu-close]')?.addEventListener('click', () => dialog.close());
+    dialog.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => dialog.close()));
+  }
+</script>

@@ -1,0 +1,20 @@
+---
+import ContactFooter from '@/components/ContactFooter.astro';
+import TopBand from '@/components/TopBand.astro';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base path="/" type="profile" draft>
+  <TopBand />
+  <main>
+    <header class="page-head t-navy">
+      <div class="crumbs">404</div>
+      <h1>That page took a different path.</h1>
+      <p class="page-head__summary">
+        The link might be broken or the page has moved. <a href="/">Go back home</a> or{' '}
+        <a href="/work/">see my work history</a>.
+      </p>
+    </header>
+  </main>
+  <ContactFooter />
+</Base>

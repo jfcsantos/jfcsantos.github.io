@@ -1,3 +1,4 @@
+import { Icon } from '@/components/Icon';
 import { Menu } from '@/components/Menu';
 import { RoomStack } from '@/components/RoomStack';
 import { ScreenshotSlot } from '@/components/ScreenshotSlot';
@@ -30,15 +31,13 @@ export default function HomePage() {
             </div>
             <h2 className="statement">I help product teams ship front ends that hold up in real use.</h2>
             <div className="services">
-              {services.map((service, index) => (
+              {services.map((service) => (
                 <div key={service.title}>
-                  <span>0{index + 1}</span>
                   <h3>{service.title}</h3>
                   <p>{service.body}</p>
                 </div>
               ))}
             </div>
-            <p>{site.location}</p>
           </section>
 
           {projects.map((project, index) => (
@@ -49,36 +48,19 @@ export default function HomePage() {
               aria-labelledby={`${project.slug}-title`}
             >
               <div className="room__head">
-                <span className="label">
-                  0{index + 1} · {project.tag}
-                </span>
-                <span>
-                  {project.when} · {project.company}
-                </span>
+                {project.when} · {project.company}
               </div>
               <div className="project__body">
                 <div className="project__text">
                   <h2 id={`${project.slug}-title`}>{project.name}</h2>
                   <p>{project.blurb}</p>
-                  <a className="button" href={`/case-studies/${project.slug}/`}>
+                  <div className="project__stack">{project.stack}</div>
+                  <a className="more-link" href={`/case-studies/${project.slug}/`}>
                     Read the case study
+                    <Icon name="arrow" />
                   </a>
                 </div>
                 <ScreenshotSlot label={project.name} image={project.image} mobileImage={project.mobileImage} />
-              </div>
-              <div className="facts">
-                <div>
-                  <strong>Stack</strong>
-                  {project.stack}
-                </div>
-                <div>
-                  <strong>Hardest problem</strong>
-                  {project.hardest}
-                </div>
-                <div>
-                  <strong>What I&apos;d do differently</strong>
-                  {project.differently}
-                </div>
               </div>
             </section>
           ))}
@@ -102,7 +84,6 @@ export default function HomePage() {
           </section>
 
           <section className="room t-navy" aria-labelledby="more-title">
-            <div className="label">There&apos;s more</div>
             <h2 className="statement" id="more-title">
               Three more places to look.
             </h2>
@@ -112,7 +93,7 @@ export default function HomePage() {
                   <h3>{door.title}</h3>
                   <span>
                     {door.body}
-                    <strong>Open {door.title.toLowerCase()}</strong>
+                    <Icon name="arrow" />
                   </span>
                 </a>
               ))}
@@ -120,7 +101,7 @@ export default function HomePage() {
           </section>
 
           <section className="room t-sea" id="contact" aria-labelledby="contact-title">
-            <div className="label">That&apos;s the scroll</div>
+            <p>{site.location}</p>
             <div>
               <h2 className="hello" id="contact-title">
                 Say hello.

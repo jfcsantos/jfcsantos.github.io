@@ -39,7 +39,7 @@ const typeScale = [
   { name: 'Statement', css: 'clamp(32px, 4.6vw, 68px) / 1.02, weight 700, tracking -0.035em', sample: 'Front ends that hold up.', size: 'clamp(26px, 3.4vw, 44px)' },
   { name: 'Hero sentence', css: 'clamp(25px, 3.5vw, 52px) / 1.12, weight 700, tracking -0.03em', sample: 'Hi, I’m João, a Software Engineer.', size: 'clamp(22px, 2.6vw, 34px)' },
   { name: 'Body', css: '19px / 1.45 (17px on phones), weight 400', sample: 'I build web apps that keep working when the network doesn’t.', size: '19px' },
-  { name: 'Label', css: '19px / 1.45, weight 700', sample: '01 · Most recent', size: '19px' }
+  { name: 'Label', css: '19px / 1.45, weight 700', sample: '2024 to 2025 · Automattic', size: '19px' }
 ];
 
 const tokens = `:root {
@@ -66,10 +66,13 @@ export default function DesignSystemPost() {
       ]}
       contents={[
         { id: 'principles', label: 'Principles' },
+        { id: 'name', label: 'Name' },
         { id: 'colour', label: 'Colour' },
         { id: 'type', label: 'Type' },
         { id: 'space', label: 'Space and shape' },
+        { id: 'links', label: 'Links and buttons' },
         { id: 'components', label: 'Components' },
+        { id: 'voice', label: 'Voice' },
         { id: 'motion', label: 'Motion' },
         { id: 'tokens', label: 'Tokens' }
       ]}
@@ -92,6 +95,18 @@ export default function DesignSystemPost() {
       <p>
         <strong>It has to hold up.</strong> Every page works without JavaScript, at phone width, with reduced motion,
         and by keyboard.
+      </p>
+
+      <h2 id="name">Name</h2>
+      <p>The name is the logo. There is no separate mark.</p>
+      <div className="specimen">
+        <div style={{ fontSize: 'clamp(40px, 6vw, 84px)', lineHeight: 1, fontWeight: 700, letterSpacing: '-0.04em' }}>
+          João Santos
+        </div>
+      </div>
+      <p>
+        Always the full name, in sentence case, in bold Space Grotesk, with the accent on the a. Never all capitals and
+        never abbreviated. The role beside it is “Software Engineer”.
       </p>
 
       <h2 id="colour">Colour</h2>
@@ -164,15 +179,64 @@ export default function DesignSystemPost() {
         fully rounded pills. Rules are 3px navy lines.
       </p>
 
-      <h2 id="components">Components</h2>
-      <h3>Buttons and links</h3>
-      <div className="specimen specimen--row">
-        <span className="button button--solid">Solid button</span>
-        <span className="button">Outline button</span>
-        <span className="email-pill" style={{ fontSize: 19, minHeight: 52 }}>
-          Email pill
-        </span>
+      <h2 id="links">Links and buttons</h2>
+      <p>There are four kinds of link, and no others.</p>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Kind</th>
+              <th scope="col">Looks like</th>
+              <th scope="col">Rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Primary</th>
+              <td>
+                <span className="email-pill" style={{ fontSize: 19, minHeight: 52, whiteSpace: 'nowrap' }}>
+                  Email pill
+                </span>
+              </td>
+              <td>The coral pill. Only for email, and only once on a page. Nothing else is coral and filled.</td>
+            </tr>
+            <tr>
+              <th scope="row">Go deeper</th>
+              <td>
+                <span className="more-link" style={{ textDecoration: 'underline' }}>
+                  Read the case study
+                  <Icon name="arrow" />
+                </span>
+              </td>
+              <td>
+                Bold text with an arrow, for moving to another page. Cards that link show the arrow alone.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">In a sentence</th>
+              <td>
+                <span className="hero__sentence" style={{ fontSize: 19 }}>
+                  read the <a href="/case-studies/">case studies</a>
+                </span>
+              </td>
+              <td>A coral underline on the linked words, used where the links are the navigation.</td>
+            </tr>
+            <tr>
+              <th scope="row">Utility</th>
+              <td>
+                <SocialIcons />
+              </td>
+              <td>Bare line icons for contact and the white menu disc. No labels, a 44px tap area each.</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+      <p>
+        Controls inside a demo, such as “Send a request”, are navy pills. They are buttons that do something on the
+        page, not links.
+      </p>
+
+      <h2 id="components">Components</h2>
       <h3>Contact icons</h3>
       <p>
         Bare line icons at 22px inside 44px tap targets. On the left edge of a first screen they stack above a thin
@@ -182,9 +246,6 @@ export default function DesignSystemPost() {
         <SocialIcons />
         <span className="icon-link">
           <Icon name="menu" />
-        </span>
-        <span className="icon-link">
-          <Icon name="arrow" />
         </span>
       </div>
       <h3>Screenshot frame</h3>
@@ -201,6 +262,21 @@ export default function DesignSystemPost() {
             <span className="rows__name">Bynder</span>
             <span className="rows__line">Senior Frontend Engineer.</span>
           </div>
+        </div>
+      </div>
+
+      <h2 id="voice">Voice</h2>
+      <p>First person, plain words, specific claims.</p>
+      <div className="swatches">
+        <div className="swatch" style={{ background: '#FFFFFF', justifyContent: 'flex-start', gap: 8 }}>
+          <strong>Write</strong>
+          <span>I shipped features for a journaling app people trust with their private writing.</span>
+          <span>I led a team and moved a CRM onto microfrontends.</span>
+        </div>
+        <div className="swatch" style={{ background: '#EEF4F3', justifyContent: 'flex-start', gap: 8 }}>
+          <strong>Avoid</strong>
+          <span>A passionate engineer leveraging cutting-edge technologies to deliver solutions.</span>
+          <span>João is a results-driven professional with a proven track record.</span>
         </div>
       </div>
 

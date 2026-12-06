@@ -27,17 +27,17 @@ Update copy, menu links, projects, posts and tools in `content/data.ts`. Entries
 This section records the redesign work so a coding session can pick it up. Delete it once the branch is merged and the notes are stale.
 
 ### State of the branch
-- One commit on top of `master`, pushed, **not merged**, no pull request yet. The live site deploys only from `master`, so it is unchanged.
+- A few commits on top of `master`, pushed, **not merged**, no pull request yet. The live site deploys only from `master`, so it is unchanged.
 - `npm run build` passes. Six pages were screenshotted at 1440px and 390px wide, plus the open menu, with no console errors.
 - Not tested: the room stacking while actually scrolling, keyboard use of the menu, and `npm run lint` (there is no ESLint config in the repo, so it prompts interactively; the lint step inside `next build` passes).
 - GitHub reports 79 known vulnerabilities in existing dependencies on `master` (Next 14.2.x era). Not addressed here.
 
 ### What was built
-- **Home (`app/page.tsx`)**: seven full-screen "rooms" inside `RoomStack`: the hero sentence, What I do, three project rooms (Day One Journal, Tumblr, Carlsberg CRM), Before that, three doors to the other sections, and Say hello.
+- **Home (`app/page.tsx`)**: eight full-screen "rooms" inside `RoomStack`: the hero sentence, What I do, three project rooms (Day One Journal, Tumblr, Carlsberg CRM), Before that, three doors to the other sections, and Say hello. Project rooms show only dates, name, one paragraph, the stack and a link; the detail lives in the case study.
 - **Navigation**: there is no header bar. The hero sentence contains the four links; `Menu` is a small fixed disc that opens a full-screen overlay; `SideRail` puts bare contact icons on the left edge of each page's first screen.
 - **Inner pages**: `/case-studies/` and `/case-studies/[slug]/` (generated from `projects`), `/posts/`, `/posts/load-balancing/` (with `RoundRobinDemo`), `/posts/design-system/`, `/tools/`, plus `/work/`, `/contact/` and the 404 restyled.
 - **SEO**: per-page titles, descriptions and canonicals via `pageMetadata` in `lib/seo.ts`; `Person`, `WebSite`, `TechArticle` and breadcrumb JSON-LD; `app/sitemap.ts`; `app/robots.ts` naming search and AI crawlers (OAI-SearchBot, ChatGPT-User, GPTBot, Claude-SearchBot, Claude-User, ClaudeBot and others); `public/llms.txt`.
-- **Drafts**: anything with `draft: true` in `content/data.ts` (all three case studies, both posts) and the Tools page (`toolsDraft`) is built but served `noindex` and left out of the sitemap, because it still contains `[BRACKETED]` placeholders. The home page cannot be hidden this way.
+- **Drafts**: anything with `draft: true` in `content/data.ts` (all three case studies, both posts) and the Tools page (`toolsDraft`) is built but served `noindex` and left out of the sitemap, because it still contains `[BRACKETED]` placeholders. The home page cannot be hidden this way; it has no placeholder text left, only placeholder screenshot frames.
 - **`TODO.md`**: every placeholder and missing section, grouped by page, with the field or file to edit.
 
 ### Design decisions already made (do not reopen without asking)
@@ -61,17 +61,13 @@ This section records the redesign work so a coding session can pick it up. Delet
   4. Utility: bare contact icons and the menu disc.
 - **Voice**: first person, plain words, specific claims ("I shipped…", not "a passionate engineer leveraging…").
 
-### Where the code is behind the design
-The design canvas (https://claude.ai/artifact/DNHugWh9YpSjg9dWrVfx2j, frames "Main page · Atlantic, image-led", "Main page · phone" and "Brand guide") was simplified after the commit. Bring the code in line:
+### Design source
+The design canvas is at https://claude.ai/artifact/DNHugWh9YpSjg9dWrVfx2j. The frames that matter are "Main page · Atlantic, image-led", "Main page · phone" and "Brand guide". The home page, the four link kinds and the design system post in this branch match those frames.
 
-- [ ] Project rooms: remove the Stack / Hardest problem / What I'd do differently row (`.facts` in `app/page.tsx`). Show the stack as one small line under the blurb. This also removes the home page's remaining placeholders.
-- [ ] Project rooms: drop the "01 · Most recent" tag from the room head; keep only "2024 to 2025 · Automattic".
-- [ ] "Read the case study": change from the outlined `.button` to the "go deeper" text link with the arrow icon.
-- [ ] What I do: remove the 01 to 04 numerals and the location line.
-- [ ] Doors room: remove the "There's more" label; replace "Open case studies" and similar with the arrow icon alone.
-- [ ] Last room: replace the "That's the scroll" label with "Based in Portugal, working remotely."
-- [ ] Design system post (`app/posts/design-system/page.tsx`): update to match the Brand guide frame, adding the Name, the four link kinds and Voice sections.
-- [ ] Remove the `.button--outline`-style usage anywhere it no longer matches the four link kinds (the demo's Reset button is the one exception to review).
+Known differences between canvas and code, all deliberate:
+- The canvas case study, post and tools frames still show the older outlined and navy pill links; the code uses the "go deeper" text link with an arrow.
+- The Menu overlay in code has no Search link, since search is not built.
+- Controls inside demos ("Send a request", "Reset") stay as pills. They are buttons, not links.
 
 ### Next steps after that
 1. Work through `TODO.md`, starting with "Must fix before merging".

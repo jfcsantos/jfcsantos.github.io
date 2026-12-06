@@ -31,8 +31,9 @@ export default function ToolsPage() {
                 <p>{tool.body}</p>
                 <span className="tool__stack">{tool.stack}</span>
                 <div className="tool__actions">
-                  <a className="button button--solid" href={tool.url ?? '#'}>
+                  <a className="more-link" href={tool.url ?? '#'}>
                     Open tool
+                    <Icon name="arrow" />
                   </a>
                   <a className="tool__source" href={tool.source ?? '#'}>
                     <Icon name="github" />

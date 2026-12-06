@@ -5,10 +5,10 @@ Everything in `[SQUARE BRACKETS]` on the site is a placeholder. Almost all of it
 
 ## Must fix before merging to `master`
 
-The home page cannot be hidden from search engines, so its placeholders would be indexed as they are.
+The home page cannot be hidden from search engines. It no longer shows any placeholder text, only placeholder
+screenshot frames, but its wording has not been confirmed with you.
 
-- [ ] Home, each of the three project rooms: **Hardest problem** and **What I'd do differently** (`hardest`, `differently` in `projects`)
-- [ ] Check the wording I have not confirmed with you:
+- [ ] Check the wording:
   - [ ] Hero sentence and the "Software Engineer" label (`app/page.tsx`, `site.role`)
   - [ ] "What I do": the headline and the four areas (`services`)
   - [ ] The three project blurbs (`projects[].blurb`)
@@ -16,6 +16,7 @@ The home page cannot be hidden from search engines, so its placeholders would be
   - [ ] The one-line descriptions under "Before that" (`earlierRoles`)
 - [ ] Confirm the LinkedIn and GitHub URLs in `social` (copied from the old site)
 - [ ] Confirm `public/assets/jsantos-cv.pdf` is the current resume
+- [ ] Add at least the three project screenshots (see Images), so the home page does not launch with empty frames
 
 ## Images
 
@@ -36,7 +37,7 @@ For each of Day One Journal, Tumblr and Carlsberg CRM in `projects`:
 - [ ] Constraints (`constraints`)
 - [ ] What I did, three points (`did`)
 - [ ] Outcome, three metrics (`outcome`)
-- [ ] Hardest problem, expanded to a paragraph (`hardest`)
+- [ ] Hardest problem, as a paragraph (`hardest`)
 - [ ] What I'd do differently (`differently`)
 - [ ] The "Try it" interactive demo (`app/case-studies/[slug]/page.tsx`)
 - [ ] Remove `draft: true` when the page is complete

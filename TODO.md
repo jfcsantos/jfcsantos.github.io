@@ -1,7 +1,7 @@
 # To do before this redesign goes live
 
-Everything in `[SQUARE BRACKETS]` on the site is a placeholder. Almost all of it lives in
-`src/content/data.ts`; the rest is noted below with its file.
+Everything in `[SQUARE BRACKETS]` on the site is a placeholder. Copy and links live in `src/content/data.ts`, work
+history and case studies in `src/content/work/*.mdx`; the rest is noted below with its file.
 
 ## Must fix before merging to `master`
 
@@ -11,12 +11,11 @@ screenshot frames, but its wording has not been confirmed with you.
 - [ ] Check the wording:
   - [ ] Hero sentence and the "Software Engineer" label (`src/pages/index.astro`, `site.role`)
   - [ ] "What I do": the headline and the four areas (`services`)
-  - [ ] The three project blurbs (`projects[].blurb`)
-  - [ ] "Nine roles, seven companies, twelve years." (`src/pages/index.astro`)
-  - [ ] The one-line descriptions under "Before that" (`earlierRoles`)
+  - [ ] The five project blurbs (`blurb` in each featured entry in `src/content/work/`)
+  - [ ] The one-line descriptions under "Before that" (`summary` in each entry that is not `featured`)
 - [ ] Confirm the LinkedIn and GitHub URLs in `social` (copied from the old site)
 - [ ] Confirm `public/assets/jsantos-cv.pdf` is the current resume
-- [ ] Add at least the three project screenshots (see Images), so the home page does not launch with empty frames
+- [ ] Add the missing project screenshots (see Images), so the home page does not launch with empty frames
 
 ## Go live (only after "Must fix before merging" is done)
 
@@ -39,27 +38,26 @@ the old GitHub Pages site until these steps are done, in this order:
 
 ## Images
 
-- [ ] Day One Journal: desktop and phone screenshots (`projects[].image`, `mobileImage`)
-- [ ] Tumblr: desktop and phone screenshots
-- [ ] Carlsberg CRM: desktop and phone screenshots
+- [ ] Day One Journal: desktop and phone screenshots (`image`, `mobileImage` in `src/content/work/day-one-journal.mdx`)
+- [ ] Tumblr: desktop and phone screenshots (`src/content/work/tumblr.mdx`)
+- [ ] Carlsberg CRM: desktop and phone screenshots (`src/content/work/carlsberg-crm.mdx`)
+- [ ] Offline Rituals: a phone screenshot (`mobileImage` in `src/content/work/offline-rituals.mdx`)
 - [ ] A social sharing image, 1200 × 630, then add an `og:image` tag in `src/layouts/Base.astro`
 - [ ] Optional: swap the generic LinkedIn and GitHub icons in `src/components/Icon.astro` for the official marks
 
-Put images under `public/images/` and set the path in `src/content/data.ts`; the placeholder frame is replaced automatically.
+Put images under `public/images/` and set the path in the entry's frontmatter; the placeholder frame is replaced
+automatically.
 
 ## Case studies (currently drafts, hidden from search)
 
-For each of Day One Journal, Tumblr and Carlsberg CRM in `projects`:
+Each case study is the body of a work entry in `src/content/work/`: an entry with body text gets its own page at
+`/work/<entry>/`. Write whatever sections fit, using `<Section title="…">` and `<Metrics items={…} />`. A
+"Try it" demo is optional: import a React component into the entry and add it with a `client:` directive, as in
+`src/content/posts/load-balancing.mdx`.
 
-- [ ] Team size and shape (`team`)
-- [ ] The problem (`problem`)
-- [ ] Constraints (`constraints`)
-- [ ] What I did, three points (`did`)
-- [ ] Outcome, three metrics (`outcome`)
-- [ ] Hardest problem, as a paragraph (`hardest`)
-- [ ] What I'd do differently (`differently`)
-- [ ] The "Try it" interactive demo (`src/pages/case-studies/[slug].astro`)
-- [ ] Remove `draft: true` when the page is complete
+- [ ] Maio Labs: read it through, then remove `draft: true`
+- [ ] Offline Rituals: add a "What I'd do differently" section, then remove `draft: true`
+- [ ] Day One Journal, Tumblr, Carlsberg CRM: add the screenshots above, then remove `draft: true`
 
 ## Tech posts (currently drafts, hidden from search)
 

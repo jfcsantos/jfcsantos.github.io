@@ -717,6 +717,9 @@ body:has(.menu[open]) {
   font-size: clamp(19px, 1.6vw, 23px);
   line-height: 1.4;
 }
+.block > div > :not(:first-child) {
+  margin-top: 14px;
+}
 .block ul {
   margin: 0;
   padding-left: 1.1em;

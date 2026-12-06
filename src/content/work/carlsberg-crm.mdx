@@ -1,0 +1,74 @@
+---
+company: "Carlsberg Group"
+title: "Senior Frontend Engineer, then Tech Lead"
+start: "2019-09"
+end: "2021-09"
+categories:
+  - "React"
+  - "TypeScript"
+  - "Redux"
+  - "Mapbox"
+  - "PWA"
+  - "Offline-first"
+  - "GraphQL"
+  - "Micro-frontends"
+  - "Storybook"
+  - "AWS Lambda"
+  - "GitHub Actions"
+  - "Team lead"
+introHtml: "<p>Led development of Carlsberg's CRM progressive web app for its sales reps and built its map-first interface on Mapbox. Offline-first by design, with local-storage persistence and multi-device synchronisation, it replaced third-party software licences.</p><p>Line-managed five engineers: ran their 1:1s, made the hiring and firing decisions and mentored them. Set up CI/CD on GitHub Actions with an automated test suite gating every release, which took paid third-party vendors out of the release path and cut release time by roughly 50%, reaching continuous delivery.</p><p>Established a micro-frontend architecture in React, TypeScript and GraphQL for several products and teams, with AWS Lambda services alongside it. Led development of the design system library in Storybook and coached other frontend teams onto shared patterns and design-system standards.</p>"
+summary: "An offline-first CRM for Carlsberg's sales reps that replaced licensed software, then a team of five, a micro-frontend architecture and release time down roughly 50%."
+name: "Carlsberg CRM"
+blurb: "I led development of an offline-first CRM app for Carlsberg's sales reps that replaced licensed software. Then, as Tech Lead for five engineers, I set up the pipeline that cut release time by roughly 50%."
+stack: "React, TypeScript, Redux, Mapbox, AWS Lambda, GitHub Actions"
+team: "Five engineers, whom I line-managed as Tech Lead (2020 to 2021)"
+theme: "blue"
+featured: true
+draft: true
+---
+
+import Metrics from '@/components/Metrics.astro';
+import Section from '@/components/Section.astro';
+
+<Section title="The problem">
+
+Carlsberg paid for licensed CRM software, and its sales reps needed an app that worked on their iPhones and iPads with or without a connection. Later, when I was Tech Lead, several frontend teams were building products on different patterns, and releases went through paid third-party vendors.
+
+</Section>
+
+<Section title="Constraints">
+
+Browser storage was the big worry for an offline-first web app, so not every feature worked offline. Web still won over native: it was faster and cheaper to build, the team already knew it, and Carlsberg controlled the reps' devices.
+
+</Section>
+
+<Section title="What I did">
+
+- Led development of the CRM progressive web app and built its map-first interface on Mapbox, offline-first with multi-device sync.
+- Implemented CI/CD on GitHub Actions, taking paid vendors out of the release path, with an automated test suite gating every release.
+- Set up a micro-frontend architecture in React, TypeScript and GraphQL and coached other frontend teams onto shared patterns, with a design system library in Storybook.
+
+</Section>
+
+<Section title="Hardest problem">
+
+Updates that never arrived. After releases, reps on iPhones and iPads were still on old versions, some of them very old. The cause was a WebKit bug that keeps home-screen web apps on old assets after a new service worker ships. I worked around it in the app: versioned cache names with old caches deleted on activation, skipWaiting and clients.claim, no-cache headers on the service worker file, and an in-app prompt to reload when a new version is ready.
+
+</Section>
+
+<Section title="Outcome">
+
+<Metrics
+  items={[
+    { metric: "~50%", label: "less time per release, reaching continuous delivery" },
+    { metric: "5", label: "engineers I line-managed as Tech Lead" }
+  ]}
+/>
+
+</Section>
+
+<Section title="What I'd do differently">
+
+Version every cache from the first release, and assume a home-screen app never closes on its own.
+
+</Section>

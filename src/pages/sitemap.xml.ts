@@ -1,16 +1,16 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 
-import { projects, toolsDraft } from '@/content/data';
+import { toolsDraft } from '@/content/data';
 import { siteUrl } from '@/lib/seo';
+import { getWork, hasPage, workPath } from '@/lib/work';
 
 export const GET: APIRoute = async () => {
   const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
   const paths = [
     '/',
     '/work/',
-    '/case-studies/',
-    ...projects.filter((project) => !project.draft).map((project) => `/case-studies/${project.slug}/`),
+    ...(await getWork()).filter((entry) => hasPage(entry) && !entry.data.draft).map(workPath),
     '/posts/',
     ...posts.map((post) => `/posts/${post.id}/`),
     ...(toolsDraft ? [] : ['/tools/']),

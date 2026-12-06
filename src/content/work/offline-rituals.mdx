@@ -1,0 +1,65 @@
+---
+company: "Career break"
+title: "Parental leave"
+start: "2025-04"
+end: "2026-04"
+categories:
+  - "Next.js"
+  - "Cloudflare"
+  - "OpenNext"
+  - "Better Auth"
+  - "Creem"
+  - "Resend"
+  - "Twilio"
+  - "PostHog"
+introHtml: "<p>Parental leave. In that year I designed, built, shipped and monetized <a href=\"https://offlinerituals.com/\">Offline Rituals</a> on my own: a monthly ritual delivery service by email, SMS and a journaling web app.</p>"
+summary: "A monthly ritual delivery service I designed, built, shipped and monetized on my own during parental leave, with email, SMS and a journaling web app."
+name: "Offline Rituals"
+blurb: "On parental leave I designed, built and launched a paid monthly ritual service on my own. Rituals go out by email, SMS and a web app people use for journaling."
+stack: "Next.js, Cloudflare, Better Auth, Creem, Resend, Twilio, PostHog"
+team: "Just me"
+theme: "coral"
+image: "/images/offline-rituals.jpg"
+featured: true
+draft: true
+---
+
+import Metrics from '@/components/Metrics.astro';
+import Section from '@/components/Section.astro';
+
+<Section title="The problem">
+
+I had an idea for a monthly ritual subscription and a year of parental leave. It would only count as a product once people could pay for it, and I was building all of it myself.
+
+</Section>
+
+<Section title="Constraints">
+
+One person for the product, the design, the code and the payments, with every ritual going out on three channels: email, SMS and the web app.
+
+</Section>
+
+<Section title="What I did">
+
+- Deployed the web app to Cloudflare with OpenNext, with Better Auth for login.
+- Deployed Creem for payments, Resend for email and Twilio for SMS, so each monthly ritual reaches subscribers on every channel.
+- Built the journaling space and the ritual archive in the web app, and added PostHog analytics.
+
+</Section>
+
+<Section title="Hardest problem">
+
+The seams between the parts. Payments, login and delivery over email, SMS and the web app each worked on their own, and most of the attention went into making them work together.
+
+</Section>
+
+<Section title="Outcome">
+
+<Metrics
+  items={[
+    { metric: "Live", label: "at offlinerituals.com, taking payments" },
+    { metric: "3", label: "delivery channels: email, SMS and the web app" }
+  ]}
+/>
+
+</Section>

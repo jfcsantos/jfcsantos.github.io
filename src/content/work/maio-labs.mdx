@@ -1,0 +1,76 @@
+---
+company: "Maio Labs"
+title: "Software & AI Engineer (contract)"
+start: "2026-04"
+end: "2026-08"
+categories:
+  - "React 19"
+  - "TanStack Router"
+  - "Bun"
+  - "Elysia.js"
+  - "Drizzle ORM"
+  - "PostgreSQL 16"
+  - "Model APIs"
+  - "AI agents and tools"
+  - "Role-based access control"
+  - "AWS ECS Fargate"
+  - "Terraform"
+introHtml: "<p>Principal contributor to a multi-tenant healthcare SaaS platform for clinics, covering client management, scheduling, session tracking, treatment plans and invoicing. I designed its role-based access control and built the agent harness and tools behind its in-app AI assistant: 22 tools, each with a PII check, plus text and voice navigation across 67 screens. The assistant shipped as an MVP into client testing.</p><p>Frontend-led full-stack work in React 19, Vite, TanStack Router and Query and Tailwind 4, on an Elysia.js and Bun backend with Drizzle ORM and PostgreSQL 16. Deployed under a split residency model: client data and the inference layer on the client's own servers, the delivery environment on AWS ECS Fargate with Terraform. Retrieval came from an internal platform's RAG pipeline, built by colleagues; I connected the assistant to it.</p>"
+summary: "A multi-tenant healthcare platform for clinics, where I designed the access control and built the 22 tools behind its in-app AI assistant, an MVP that reached client testing."
+name: "AI assistant for clinics"
+blurb: "I was principal contributor to a multi-tenant healthcare platform for clinics. I designed its access control and built the tools behind its AI assistant, which reached client testing as an MVP."
+stack: "React 19, Bun, Elysia.js, Drizzle ORM, PostgreSQL 16, model APIs"
+team: "Maio Labs product team, where I was principal contributor"
+theme: "blue"
+image: "/images/maio-labs-resolver.svg"
+mobileImage: "/images/maio-labs-resolver-phone.svg"
+featured: true
+draft: true
+---
+
+import Metrics from '@/components/Metrics.astro';
+import Section from '@/components/Section.astro';
+
+<Section title="The problem">
+
+Clinics needed one system for client management, scheduling, session tracking, treatment plans and invoicing, shared by many organizations. Staff also wanted an assistant that could answer questions about their clients and take them to the right screen, by text or voice, in English and Portuguese.
+
+</Section>
+
+<Section title="Constraints">
+
+Every record was health data belonging to one clinic, so access rules had to be right from the first screen. Client data and the inference layer had to run on the client's own servers. And retrieval came from an internal platform that colleagues built, so the assistant worked through it.
+
+</Section>
+
+<Section title="What I did">
+
+- Designed the role-based access control: one permission vocabulary of resource, action and an optional scope (own, clinical or financial, for example), five role presets per organization, checks on both API routes and the UI, and audit tests that fail when code uses a permission that doesn't exist.
+- Built the assistant's agent harness and 22 tools (21 read-only, 1 for navigation), each with a PII check: admins and managers see every client's personal details, everyone else only their own clients'. Personal data went only to local inference.
+- Replaced the embedding search in my first design with a deterministic resolver: exact path, then cache, then keyword match over 67 screens, with the model as the last step.
+
+</Section>
+
+<Section title="Hardest problem">
+
+Choosing how the assistant finds a screen. My first design used embedding search, but clinic staff needed predictable answers, so the resolver tries an exact path, a cache and keyword matching across 67 screens, and asks the model only when all three miss.
+
+</Section>
+
+<Section title="Outcome">
+
+<Metrics
+  items={[
+    { metric: "22", label: "assistant tools, each with its own PII check" },
+    { metric: "67", label: "screens reachable by text or voice" },
+    { metric: "5", label: "role presets per organization" }
+  ]}
+/>
+
+</Section>
+
+<Section title="What I'd do differently">
+
+Give the assistant its own permission instead of borrowing the clinical-edit one, filter navigation by permission, and add a rate limit. I documented all three gaps myself.
+
+</Section>

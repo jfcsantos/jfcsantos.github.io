@@ -1,7 +1,7 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-The site runs on Astro and is built as static HTML, served by the Cloudflare Worker `joaofsantos` (static assets only, deployed by Workers Builds; see `wrangler.jsonc`). The home page (`src/pages/index.astro`) is a single scroll of full-screen "rooms". Inner pages are the full work history (`src/pages/work.astro`), case studies (`src/pages/case-studies/`, one page per entry in `projects`), tech posts (`src/pages/posts/`, rendered from the MDX files in `src/content/posts/`), tools (`src/pages/tools.astro`) and contact (`src/pages/contact.astro`). The document head, metadata and site-wide structured data live in `src/layouts/Base.astro`; `src/layouts/Post.astro` frames a post; `src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` generate the crawler files. Shared UI is in `src/components/` (menu, side rail, screenshot frame, page header and footer). Copy, links and placeholders live in `src/content/data.ts`, posts in `src/content/posts/*.mdx` (schema in `src/content.config.ts`); SEO helpers live in `src/lib/seo.ts`. Static assets belong in `public/`. `TODO.md` lists every placeholder still to be filled.
+The site runs on Astro and is built as static HTML, served by the Cloudflare Worker `joaofsantos` (static assets only, deployed by Workers Builds; see `wrangler.jsonc`). The home page (`src/pages/index.astro`) is a single scroll of full-screen "rooms". Inner pages are the work history (`src/pages/work/index.astro`) with a case-study page for each work entry that has body text (`src/pages/work/[slug].astro`), tech posts (`src/pages/posts/`, rendered from the MDX files in `src/content/posts/`), tools (`src/pages/tools.astro`) and contact (`src/pages/contact.astro`). The document head, metadata and site-wide structured data live in `src/layouts/Base.astro`; `src/layouts/Post.astro` frames a post; `src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` generate the crawler files. Shared UI is in `src/components/` (menu, side rail, screenshot frame, page header and footer, case-study `Section` and `Metrics`). Copy, links and placeholders live in `src/content/data.ts`, work entries in `src/content/work/*.mdx`, posts in `src/content/posts/*.mdx` (schemas in `src/content.config.ts`); SEO helpers live in `src/lib/seo.ts`, work-entry helpers in `src/lib/work.ts`. Static assets belong in `public/`. `TODO.md` lists every placeholder still to be filled.
 
 ## Build, Test, and Development Commands
 - `npm install` — Install dependencies for Astro, React, and TypeScript.
@@ -21,7 +21,7 @@ There is no automated suite yet, so rely on manual walkthroughs. Confirm the lan
 Continue using concise, imperative commit subjects (e.g., `Adjust landing spacing`, `Update contact link`) with extra context in the body when helpful. Pull requests should outline the change, include device/browser checks, and attach screenshots or recordings because visual tweaks dominate this project. Link to any related issues and flag follow-up tasks.
 
 ## Content & Asset Updates
-Update copy, menu links, projects and tools in `src/content/data.ts`, and posts in `src/content/posts/`. Entries marked `draft: true` are built but kept out of search results and the sitemap until their placeholders are filled. Work history pulls from `src/content/portfolio.json`; keep the structure intact (`company`, `roles`) so the experience cards can be generated automatically. Store downloadable assets in `public/assets/` and reuse filenames to avoid breaking bookmarks. If you add imagery, place it under `public/images/` and optimise file sizes to keep load times sharp.
+Update copy, menu links and tools in `src/content/data.ts`, and posts in `src/content/posts/`. Work history and case studies are one collection, `src/content/work/`, with one MDX file per role or project: every entry is a row on `/work/`; an entry with body text also gets a case-study page at `/work/<file name>/`; `featured: true` gives it a room on the home page, and the entries that are not featured fill "Before that". Dates are `start` and `end` as `YYYY-MM`; every date label on the site is derived from them. Entries marked `draft: true` are built but kept out of search results and the sitemap until their placeholders are filled. Store downloadable assets in `public/assets/` and reuse filenames to avoid breaking bookmarks. If you add imagery, place it under `public/images/` and optimise file sizes to keep load times sharp.
 
 ## Redesign Handoff (branch `redesign/atlantic-rooms`)
 
@@ -31,14 +31,15 @@ This section records the redesign work so a coding session can pick it up. Delet
 - Several commits on top of `master`, pushed, **not merged**, no pull request yet. The live site still deploys from `master` (GitHub Pages), so it is unchanged.
 - The site moved from Next 14 to Astro 7 for hosting on Cloudflare Workers. Head tags, JSON-LD, `sitemap.xml` and `robots.txt` match the Next build; the menu is now a native `<dialog>`.
 - `npm run check` and `npm run build` pass. Room stacking while scrolling, keyboard use of the menu and the round-robin demo were checked in a headless browser.
-- The Workers Builds project and the go-live steps (custom domain, `www` redirect, turning GitHub Pages off) still need doing in the Cloudflare dashboard.
+- The Worker `joaofsantos` is live at https://joaofsantos.jfs-csantos.workers.dev, built by Workers Builds from this branch. The go-live steps (merge, custom domain, `www` redirect, turning GitHub Pages off) are listed in `TODO.md`.
+- Case studies were folded into the work history: one `work` collection replaces `projects`, `earlierRoles`, `portfolio.json` and the `/case-studies/` pages.
 
 ### What was built
-- **Home (`src/pages/index.astro`)**: eight full-screen "rooms" inside `RoomStack`: the hero sentence, What I do, three project rooms (Day One Journal, Tumblr, Carlsberg CRM), Before that, three doors to the other sections, and Say hello. Project rooms show only dates, name, one paragraph, the stack and a link; the detail lives in the case study.
-- **Navigation**: there is no header bar. The hero sentence contains the four links; `Menu` is a small fixed disc that opens a full-screen overlay; `SideRail` puts bare contact icons on the left edge of each page's first screen.
-- **Inner pages**: `/case-studies/` and `/case-studies/[slug]/` (generated from `projects`), `/posts/`, `/posts/load-balancing/` (with `RoundRobinDemo`), `/posts/design-system/`, `/tools/`, plus `/work/`, `/contact/` and the 404 restyled.
+- **Home (`src/pages/index.astro`)**: full-screen "rooms" inside `RoomStack`: the hero sentence, What I do, one room per featured work entry (five today), Before that, three doors to the other sections, and Say hello. Project rooms show only dates, name, one paragraph, the stack and a link; the detail lives in the case study.
+- **Navigation**: there is no header bar. The hero sentence contains three links (work, posts, tools); `Menu` is a small fixed disc that opens a full-screen overlay; `SideRail` puts bare contact icons on the left edge of each page's first screen.
+- **Inner pages**: `/work/` and `/work/[slug]/` (generated from `src/content/work/`), `/posts/`, `/posts/load-balancing/` (with `RoundRobinDemo`), `/posts/design-system/`, `/tools/`, `/contact/` and the 404 restyled.
 - **SEO**: per-page titles, descriptions and canonicals via the props of `src/layouts/Base.astro`; `Person`, `WebSite`, `TechArticle` and breadcrumb JSON-LD; `src/pages/sitemap.xml.ts`; `src/pages/robots.txt.ts` naming search and AI crawlers (OAI-SearchBot, ChatGPT-User, GPTBot, Claude-SearchBot, Claude-User, ClaudeBot and others); `public/llms.txt`.
-- **Drafts**: anything with `draft: true` in `src/content/data.ts` (all three case studies) or in a post's frontmatter (both posts), and the Tools page (`toolsDraft`), is built but served `noindex` and left out of the sitemap, because it still contains `[BRACKETED]` placeholders. The home page cannot be hidden this way; it has no placeholder text left, only placeholder screenshot frames.
+- **Drafts**: anything with `draft: true` in its frontmatter (all five case studies, both posts), and the Tools page (`toolsDraft` in `src/content/data.ts`), is built but served `noindex` and left out of the sitemap. The home page cannot be hidden this way; it has no placeholder text left, only placeholder screenshot frames.
 - **`TODO.md`**: every placeholder and missing section, grouped by page, with the field or file to edit.
 
 ### Design decisions already made (do not reopen without asking)
@@ -72,7 +73,7 @@ Known differences between canvas and code, all deliberate:
 
 ### Next steps after that
 1. Work through `TODO.md`, starting with "Must fix before merging".
-2. Add real screenshots under `public/images/` and set `image` / `mobileImage` in `projects`.
-3. Write the case studies and posts, then remove their `draft` flags.
+2. Add real screenshots under `public/images/` and set `image` / `mobileImage` in the work entries.
+3. Finish the case studies and posts, then remove their `draft` flags.
 4. Replace the placeholder entries in `tools`.
 5. Open a pull request with desktop and phone screenshots, per the guidelines above.

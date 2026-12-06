@@ -1,0 +1,94 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+
+import ContactFooter from '@/components/ContactFooter.astro';
+import Crumbs from '@/components/Crumbs.astro';
+import ScreenshotSlot from '@/components/ScreenshotSlot.astro';
+import SideRail from '@/components/SideRail.astro';
+import TopBand from '@/components/TopBand.astro';
+import Base from '@/layouts/Base.astro';
+import { articleSchema, breadcrumbSchema } from '@/lib/seo';
+import { entryName, getWork, hasPage, workPath, yearRange, type WorkEntry } from '@/lib/work';
+
+export const getStaticPaths = (async () => {
+  const pages = (await getWork()).filter(hasPage);
+  return pages.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: { entry, next: pages[(index + 1) % pages.length] }
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: WorkEntry;
+  next: WorkEntry;
+}
+
+const { entry, next } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const name = entryName(entry);
+const path = workPath(entry);
+const when = yearRange(entry, ' to ');
+const facts = [
+  { label: 'Role', value: data.title },
+  { label: 'Company', value: data.company },
+  { label: 'When', value: when },
+  { label: 'Team', value: data.team },
+  { label: 'Stack', value: data.stack }
+].filter((fact) => fact.value);
+---
+
+<Base
+  title={`${name} case study`}
+  description={`${data.summary} ${data.title} at ${data.company}, ${when}.${data.stack ? ` Stack: ${data.stack}.` : ''}`}
+  path={path}
+  type="article"
+  draft={data.draft}
+  jsonLd={[
+    articleSchema({ title: `${name} case study`, description: data.summary, path }),
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Work history', path: '/work/' },
+      { name, path }
+    ])
+  ]}
+>
+  <TopBand />
+  <main>
+    <article>
+      <header class={`page-head page-head--shot t-${data.theme}`}>
+        <SideRail />
+        <Crumbs trail={[{ label: 'Home', url: '/' }, { label: 'Work history', url: '/work/' }, { label: name }]} />
+        <h1>{name}</h1>
+        <p class="page-head__summary">{data.summary}</p>
+        <dl class="facts">
+          {
+            facts.map((fact) => (
+              <div>
+                <strong>{fact.label}</strong>
+                {fact.value}
+              </div>
+            ))
+          }
+        </dl>
+      </header>
+
+      <div class="page-body">
+        <div class="page-shot">
+          <ScreenshotSlot label={`${name} hero`} image={data.image} phone={false} wide />
+        </div>
+        <Content />
+      </div>
+    </article>
+
+    <a class={`next-band t-${next.data.theme}`} href={workPath(next)}>
+      <span>
+        <strong>Next case study</strong>
+        <span class="next-band__title">{entryName(next)}</span>
+      </span>
+      <span class="next-band__more">{next.data.summary}</span>
+    </a>
+  </main>
+  <ContactFooter />
+</Base>

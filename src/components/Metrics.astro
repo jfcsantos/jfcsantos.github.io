@@ -1,0 +1,19 @@
+---
+/** Outcome numbers, each with a short label. */
+interface Props {
+  items: { metric: string; label: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="metrics">
+  {
+    items.map((item) => (
+      <div>
+        <strong>{item.metric}</strong>
+        {item.label}
+      </div>
+    ))
+  }
+</div>

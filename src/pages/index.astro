@@ -5,8 +5,13 @@ import RoomStack from '@/components/RoomStack.astro';
 import ScreenshotSlot from '@/components/ScreenshotSlot.astro';
 import SideRail from '@/components/SideRail.astro';
 import SocialList from '@/components/SocialList.astro';
-import { doors, earlierRoles, projects, services, site } from '@/content/data';
+import { doors, services, site } from '@/content/data';
 import Base from '@/layouts/Base.astro';
+import { entryName, getWork, hasPage, workPath, yearRange } from '@/lib/work';
+
+const work = await getWork();
+const featured = work.filter((entry) => entry.data.featured);
+const earlier = work.filter((entry) => !entry.data.featured);
 ---
 
 <Base path="/" type="profile">
@@ -20,8 +25,8 @@ import Base from '@/layouts/Base.astro';
         </a>
         <h1 class="hero__sentence" id="hero-title">
           Hi, I&apos;m João, a {site.role} who&apos;s spent 13 years building web products, lately with AI inside them.
-          Scroll for my <a href="#work">work</a>, read the <a href="/case-studies/">case studies</a>, dig into my{' '}
-          <a href="/posts/">posts</a> on system design, or try the <a href="/tools/">tools</a> I&apos;ve built.
+          Scroll for my <a href="#work">work</a>, dig into my <a href="/posts/">posts</a> on system design, or try the{' '}
+          <a href="/tools/">tools</a> I&apos;ve built.
         </h1>
         <p class="hero__psst">*psst, Links are in the sentence</p>
       </section>
@@ -44,26 +49,28 @@ import Base from '@/layouts/Base.astro';
       </section>
 
       {
-        projects.map((project, index) => (
+        featured.map((entry, index) => (
           <section
             id={index === 0 ? 'work' : undefined}
-            class={`room project t-${project.theme}`}
-            aria-labelledby={`${project.slug}-title`}
+            class={`room project t-${entry.data.theme}`}
+            aria-labelledby={`${entry.id}-title`}
           >
             <div class="room__head">
-              {project.when} · {project.company}
+              {yearRange(entry, ' to ')} · {entry.data.company}
             </div>
             <div class="project__body">
               <div class="project__text">
-                <h2 id={`${project.slug}-title`}>{project.name}</h2>
-                <p>{project.blurb}</p>
-                <div class="project__stack">{project.stack}</div>
-                <a class="more-link" href={`/case-studies/${project.slug}/`}>
-                  Read the case study
-                  <Icon name="arrow" />
-                </a>
+                <h2 id={`${entry.id}-title`}>{entryName(entry)}</h2>
+                <p>{entry.data.blurb}</p>
+                <div class="project__stack">{entry.data.stack}</div>
+                {hasPage(entry) ? (
+                  <a class="more-link" href={workPath(entry)}>
+                    Read the case study
+                    <Icon name="arrow" />
+                  </a>
+                ) : null}
               </div>
-              <ScreenshotSlot label={project.name} image={project.image} mobileImage={project.mobileImage} />
+              <ScreenshotSlot label={entryName(entry)} image={entry.data.image} mobileImage={entry.data.mobileImage} />
             </div>
           </section>
         ))
@@ -75,11 +82,11 @@ import Base from '@/layouts/Base.astro';
         </h2>
         <div class="rows">
           {
-            earlierRoles.map((role) => (
+            earlier.map((entry) => (
               <div>
-                <span class="rows__when">{role.when}</span>
-                <span class="rows__name">{role.company}</span>
-                <span class="rows__line">{role.line}</span>
+                <span class="rows__when">{yearRange(entry, ' – ')}</span>
+                <span class="rows__name">{entry.data.company}</span>
+                <span class="rows__line">{entry.data.summary}</span>
               </div>
             ))
           }

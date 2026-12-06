@@ -1,0 +1,85 @@
+---
+import ContactFooter from '@/components/ContactFooter.astro';
+import Crumbs from '@/components/Crumbs.astro';
+import Icon from '@/components/Icon.astro';
+import SideRail from '@/components/SideRail.astro';
+import TopBand from '@/components/TopBand.astro';
+import { site } from '@/content/data';
+import Base from '@/layouts/Base.astro';
+import { breadcrumbSchema } from '@/lib/seo';
+import { getWork, hasPage, monthRange, workPath, type WorkEntry } from '@/lib/work';
+
+const description =
+  'Full work history of João Santos, Software Engineer: Maio Labs (a healthcare SaaS platform and its AI assistant), Automattic (Day One, Tumblr), Carlsberg Group, Bynder, Cancer Research UK, Mass1, Encore Tickets and HP, from 2013 to today.';
+
+// Entries come newest first, so each company appears where its latest role starts.
+const companies = new Map<string, WorkEntry[]>();
+for (const entry of await getWork()) {
+  companies.set(entry.data.company, [...(companies.get(entry.data.company) ?? []), entry]);
+}
+---
+
+<Base
+  title="Work history"
+  description={description}
+  path="/work/"
+  jsonLd={[
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Work history', path: '/work/' }
+    ])
+  ]}
+>
+  <TopBand />
+  <main>
+    <header class="page-head t-navy">
+      <SideRail />
+      <Crumbs trail={[{ label: 'Home', url: '/' }, { label: 'Work history' }]} />
+      <h1>Work history</h1>
+      <p class="page-head__summary">
+        Every role since 2013, from HP intranets to a healthcare SaaS platform with an AI assistant. <a href={site.resume}>Resume (PDF)</a>
+      </p>
+    </header>
+    <div class="page-body page-body--list">
+      {
+        [...companies].map(([company, entries]) => {
+          const url = entries.find((entry) => entry.data.companyUrl)?.data.companyUrl;
+          return (
+            <section class="block">
+              <h2>
+                {url ? (
+                  <a href={url} target="_blank" rel="noreferrer">
+                    {company}
+                  </a>
+                ) : (
+                  company
+                )}
+              </h2>
+              <div>
+                {entries.map((entry) => (
+                  <div class="role">
+                    <h3>{entry.data.title}</h3>
+                    <div class="role__when">{monthRange(entry)}</div>
+                    <div set:html={entry.data.introHtml} />
+                    <div class="chips">
+                      {entry.data.categories.map((category) => (
+                        <span>{category}</span>
+                      ))}
+                    </div>
+                    {hasPage(entry) ? (
+                      <a class="more-link" href={workPath(entry)}>
+                        Read the case study
+                        <Icon name="arrow" />
+                      </a>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })
+      }
+    </div>
+  </main>
+  <ContactFooter />
+</Base>

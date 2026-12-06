@@ -1,0 +1,67 @@
+---
+company: "Automattic"
+title: "Tumblr - Senior Frontend Engineer"
+start: "2022-04"
+end: "2024-01"
+categories:
+  - "React"
+  - "TypeScript"
+  - "GraphQL"
+  - "A/B testing"
+  - "Signup and onboarding"
+introHtml: "<p>Led the rebuild of Tumblr's signup, onboarding and content discovery: fewer form fields, social logins and better category suggestions. Tested against a holdout, it brought roughly 2% more signups and 5% more daily active users. I also built the login-wall experiment and argued for the softer version that later shipped.</p><p>Responsive, high-performance features for a social platform serving millions of people, plus contributions to Gutenberg and WordPress.</p>"
+summary: "The rebuild of Tumblr's signup, onboarding and content discovery, tested against a holdout: roughly 2% more signups and 5% more daily active users."
+name: "Tumblr"
+blurb: "I led the rebuild of Tumblr's signup, onboarding and content discovery. Tested against a holdout, it brought roughly 2% more signups and 5% more daily active users."
+stack: "React, TypeScript, GraphQL"
+team: "Tumblr user-acquisition team at Automattic; I owned signup, onboarding and content discovery"
+theme: "coral"
+featured: true
+draft: true
+---
+
+import Metrics from '@/components/Metrics.astro';
+import Section from '@/components/Section.astro';
+
+<Section title="The problem">
+
+Too few visitors signed up, and too few new users stayed. There were no signup prompts, the form had too many fields, and onboarding didn't give people a reason to come back.
+
+</Section>
+
+<Section title="Constraints">
+
+A social platform used by millions, with long-time users who notice every change. Anything that put content behind a login had to be weighed against how they'd react.
+
+</Section>
+
+<Section title="What I did">
+
+- Rebuilt signup with fewer form fields and social logins.
+- Owned onboarding and content discovery, with better category suggestions for new users.
+- Built login walls as an experiment, then argued for a softer version once the results and the community feedback were in. The softer version shipped.
+
+</Section>
+
+<Section title="Hardest problem">
+
+The login walls. Registrations jumped, and long-time users pushed back hard, some talking about a boycott if the walls weren't reverted. I put the experiment results next to that feedback in a public forum and argued for a softer version, which is what shipped.
+
+</Section>
+
+<Section title="Outcome">
+
+<Metrics
+  items={[
+    { metric: "~2%", label: "more signups, against a holdout" },
+    { metric: "~5%", label: "more daily active users, against a holdout" }
+  ]}
+/>
+
+</Section>
+
+<Section title="What I'd do differently">
+
+Set guardrails before launch: next to signups, track what existing users do and say, so a jump in one number can't hide a cost somewhere else.
+
+</Section>

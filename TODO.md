@@ -18,6 +18,25 @@ screenshot frames, but its wording has not been confirmed with you.
 - [ ] Confirm `public/assets/jsantos-cv.pdf` is the current resume
 - [ ] Add at least the three project screenshots (see Images), so the home page does not launch with empty frames
 
+## Go live (only after "Must fix before merging" is done)
+
+The new site already runs on the Cloudflare Worker `joaofsantos` at
+https://joaofsantos.jfs-csantos.workers.dev, built from `redesign/atlantic-rooms`. `joaofsantos.com` still serves
+the old GitHub Pages site until these steps are done, in this order:
+
+- [ ] Merge `redesign/atlantic-rooms` into `master`
+- [ ] Cloudflare dashboard → Worker `joaofsantos` → Settings → Build: set the production branch to `master`, turn on
+      builds for non-production branches with the preview command `npx wrangler preview`, then rebuild `master`
+- [ ] Settings → Domains & Routes → Add → Custom domain `joaofsantos.com`, accepting the replacement of the existing
+      DNS records. Leave the MX and TXT records alone: they carry email routing
+- [ ] Rules → Redirect Rules: when the hostname equals `www.joaofsantos.com`, redirect with a 301 to
+      `concat("https://joaofsantos.com", http.request.uri.path)`, keeping the query string
+- [ ] Add `"routes": [{ "pattern": "joaofsantos.com", "custom_domain": true }]` to `wrangler.jsonc` on `master`
+- [ ] Turn GitHub Pages off: `gh api -X DELETE repos/jfcsantos/jfcsantos.github.io/pages`
+- [ ] Check: `https://joaofsantos.com/` no longer answers from GitHub (no `x-github-request-id` header),
+      `https://www.joaofsantos.com/work/` redirects with a 301 to `https://joaofsantos.com/work/`, the live
+      `sitemap.xml` matches the build, and a test email to the domain still arrives
+
 ## Images
 
 - [ ] Day One Journal: desktop and phone screenshots (`projects[].image`, `mobileImage`)

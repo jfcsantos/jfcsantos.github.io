@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-labelledby="t">
+<title id="t">How the assistant finds a screen: exact path, then cache, then keyword match, and the model last</title>
+<rect width="1200" height="900" fill="#FFFFFF"/>
+<g font-family="'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" fill="#0B2B3A">
+<text x="80" y="140" font-size="48" font-weight="700">How the assistant finds a screen</text>
+<g stroke="#0B2B3A" stroke-width="3">
+<rect x="80" y="220" width="230" height="230" rx="22" fill="#BFE8DC"/>
+<rect x="350" y="220" width="230" height="230" rx="22" fill="#BFE8DC"/>
+<rect x="620" y="220" width="230" height="230" rx="22" fill="#BFE8DC"/>
+<rect x="890" y="220" width="230" height="230" rx="22" fill="#FF7F6B"/>
+</g>
+<g stroke="#0B2B3A" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M314 335 H346 M338 327 L346 335 L338 343"/>
+<path d="M584 335 H616 M608 327 L616 335 L608 343"/>
+<path d="M854 335 H886 M878 327 L886 335 L878 343"/>
+</g>
+<g font-size="40" font-weight="700">
+<text x="106" y="282">1</text><text x="376" y="282">2</text><text x="646" y="282">3</text><text x="916" y="282">4</text>
+</g>
+<g font-size="30" font-weight="700">
+<text x="106" y="380">Exact</text><text x="106" y="418">path</text>
+<text x="376" y="380">Cache</text>
+<text x="646" y="380">Keyword</text><text x="646" y="418">match</text>
+<text x="916" y="380">Model,</text><text x="916" y="418">last</text>
+</g>
+<text x="80" y="540" font-size="30">Each step answers only when the one before it can't.</text>
+<text x="80" y="590" font-size="26">67 screens, in English and Portuguese, by text or voice.</text>
+</g>
+</svg>

@@ -9,7 +9,7 @@ import Base from '@/layouts/Base.astro';
 import { breadcrumbSchema } from '@/lib/seo';
 
 const description =
-  'Full work history of João Santos, Software Engineer: Automattic (Day One, Tumblr), Carlsberg Group, Bynder, Cancer Research UK, Mass1, Encore Tickets and HP, from 2013 to today.';
+  'Full work history of João Santos, Software Engineer: Maio Labs (a healthcare SaaS platform and its AI assistant), Automattic (Day One, Tumblr), Carlsberg Group, Bynder, Cancer Research UK, Mass1, Encore Tickets and HP, from 2013 to today.';
 
 const parseYear = (label: string): number => {
   const match = label.match(/(20\d{2}|19\d{2})/);
@@ -42,7 +42,7 @@ const companies = [...portfolio]
       <Crumbs trail={[{ label: 'Home', url: '/' }, { label: 'Work history' }]} />
       <h1>Work history</h1>
       <p class="page-head__summary">
-        Every role since 2013, from e-commerce and non-profits to social media. <a href={site.resume}>Resume (PDF)</a>
+        Every role since 2013, from HP intranets to a healthcare SaaS platform with an AI assistant. <a href={site.resume}>Resume (PDF)</a>
       </p>
     </header>
     <div class="page-body page-body--list">

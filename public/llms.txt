@@ -1,19 +1,24 @@
 # João Santos
 
-> João Santos is a Software Engineer based in Portugal, working remotely. He has built web products since 2013, most recently at Automattic on Day One Journal (2024 to 2025) and Tumblr (2022 to 2024), and before that at Carlsberg Group, Bynder and Cancer Research UK. He specialises in React and TypeScript front ends, offline-first progressive web apps, and front-end architecture such as microfrontends and GraphQL.
+> João Santos is a Software Engineer in Lisbon, Portugal, working remotely on European hours. He has built web products since 2013, in React and TypeScript and across the stack. Most recently, at Maio Labs (2026), he was principal contributor to a multi-tenant healthcare SaaS platform for clinics, designed its role-based access control, and built the agent harness and 22 tools behind its in-app AI assistant, an MVP that reached client testing. Before that he worked at Automattic on Day One (2024 to 2025) and Tumblr (2022 to 2024), was Tech Lead at Carlsberg Group (2020 to 2021) and Frontend Chapter Lead at Bynder. On parental leave in 2025 he designed, built and launched Offline Rituals, a paid monthly ritual service, on his own.
 
 Contact: hello@joaofsantos.com
 
+## What he works on
+
+- Product front ends in React and TypeScript, since 2015: Tumblr's signup and onboarding rebuild (roughly 2% more signups and 5% more daily active users against a holdout), and Day One's offline-first, end-to-end-encrypted web app
+- Backend and infrastructure: Node.js, Bun, Elysia.js, PostgreSQL, Drizzle ORM, GraphQL, AWS, Cloudflare, Terraform
+- AI features: model API integration, agent tools with a PII check on each tool, a deterministic navigation resolver that calls the model last, and AI-assisted development with Cursor, Claude Code and GitHub Codex
+- Offline-first progressive web apps, micro-frontends and design systems
+- Team leadership: line-managed five engineers at Carlsberg Group and at Bynder
+
 ## Pages
 
-- [Home](https://joaofsantos.com/): who João is, what he does, and his three most recent projects
+- [Home](https://joaofsantos.com/): who João is, what he does, and five projects
 - [Work history](https://joaofsantos.com/work/): every role since 2013 with dates, responsibilities and technologies
-- [Case studies](https://joaofsantos.com/case-studies/): Day One Journal, Tumblr and the Carlsberg CRM
-- [Tech posts](https://joaofsantos.com/posts/): system design and front-end topics with interactive demos
-- [Tools](https://joaofsantos.com/tools/): side projects shared as usable tools
 - [Resume (PDF)](https://joaofsantos.com/assets/jsantos-cv.pdf)
 
 ## Elsewhere
 
-- [LinkedIn](https://www.linkedin.com/in/joaofcsantos)
-- [GitHub](https://github.com/jfcsantos)
+- [LinkedIn](https://www.linkedin.com/in/jfcsantos)
+- [Offline Rituals](https://offlinerituals.com/)

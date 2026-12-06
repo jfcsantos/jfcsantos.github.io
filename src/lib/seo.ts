@@ -3,7 +3,7 @@ import { site, social } from '@/content/data';
 export const siteUrl = 'https://joaofsantos.com';
 
 export const defaultDescription =
-  'João Santos is a Software Engineer based in Portugal, working remotely. Ten-plus years building React and TypeScript web apps, offline-first PWAs and front-end architecture for teams at Automattic (Day One, Tumblr), Carlsberg Group and Bynder.';
+  'João Santos is a Software Engineer in Lisbon, Portugal, working remotely. 13 years building web products in React and TypeScript and across the stack, and lately AI features: the tools behind an in-app assistant at Maio Labs. Before that, Automattic (Day One, Tumblr), Carlsberg Group and Bynder.';
 
 const sameAs = social.filter((item) => item.key === 'linkedin' || item.key === 'github').map((item) => item.url);
 
@@ -17,15 +17,27 @@ export const personSchema = {
   email: `mailto:${site.email}`,
   jobTitle: site.role,
   description: defaultDescription,
-  address: { '@type': 'PostalAddress', addressCountry: 'PT' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Lisbon', addressCountry: 'PT' },
   knowsAbout: [
     'React',
     'TypeScript',
     'JavaScript',
+    'Next.js',
+    'Node.js',
+    'Bun',
+    'PostgreSQL',
+    'GraphQL',
+    'Model API integration',
+    'AI agents and tool use',
+    'Role-based access control',
     'Progressive web apps',
     'Offline-first web applications',
-    'Microfrontends',
-    'GraphQL',
+    'Micro-frontends',
+    'Design systems',
+    'A/B testing',
+    'AWS',
+    'Cloudflare',
+    'Terraform',
     'Front-end architecture',
     'System design'
   ],

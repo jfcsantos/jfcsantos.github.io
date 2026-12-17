@@ -7,6 +7,8 @@
   "compatibility_date": "2026-12-05",
   // No "main": every route is a prerendered file in dist/. The assistant adds a Worker script later.
   "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  // Attached in the dashboard first; declared here so a deploy keeps it rather than detaching it.
+  "routes": [{ "pattern": "joaofsantos.com", "custom_domain": true }],
   "workers_dev": true,
   "preview_urls": true,
   "observability": { "enabled": true }

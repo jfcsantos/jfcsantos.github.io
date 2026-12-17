@@ -1,0 +1,332 @@
+---
+/**
+ * A margin note on /ride/: a small blueprint-style drawing about one project, in the margin opposite the road.
+ * Linework takes the stop's text colour; one toy-colour accent per note. Each animates once when the rider reaches
+ * its stop (`.is-reached` on the stop) and is drawn finished in calm mode or with reduced motion.
+ * Notes are decoration: the case study beside them says the same thing in words.
+ */
+interface Props {
+  /** The work entry's id: which note to draw. Entries without a note render nothing. */
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+{
+  id === 'maio-labs' && (
+    <figure class="ride-note" aria-hidden="true">
+      <svg viewBox="0 0 170 120">
+        <g class="line">
+          <path d="M4 60 H46" />
+          <path d="M46 60 C70 60 78 18 104 18 H116" />
+          <path d="M46 60 C70 60 78 46 104 46 H116" />
+          <path d="M46 60 C70 60 78 74 104 74 H116" />
+          <path d="M46 60 C70 60 78 102 104 102 H116" />
+        </g>
+        <path class="route draw" pathLength="1" d="M4 60 H46 C70 60 78 46 104 46 H116" />
+        <circle class="pop" cx="116" cy="46" r="4" />
+        <circle class="node" cx="46" cy="60" r="3.5" />
+        <text x="122" y="22">exact</text>
+        <text x="122" y="50" class="strong">cache</text>
+        <text x="122" y="78">keyword</text>
+        <text x="122" y="106">model</text>
+      </svg>
+      <figcaption>Cache hit. The model can wait.</figcaption>
+    </figure>
+  )
+}
+{
+  id === 'offline-rituals' && (
+    <figure class="ride-note" aria-hidden="true">
+      <svg viewBox="0 0 120 150">
+        <path class="line" d="M60 0 V22" />
+        <g class="swing">
+          <path class="card" fill-rule="evenodd" d="M32 26 H88 A8 8 0 0 1 96 34 V132 A8 8 0 0 1 88 140 H32 A8 8 0 0 1 24 132 V34 A8 8 0 0 1 32 26 Z M60 33 A9 9 0 1 0 60.01 33 Z" />
+          <path class="accent" d="M66 60 A12 12 0 1 0 72 82 A9 9 0 1 1 66 60 Z" />
+          <text x="60" y="104" text-anchor="middle" class="on-card strong">Do not</text>
+          <text x="60" y="117" text-anchor="middle" class="on-card strong">disturb</text>
+          <text x="60" y="131" text-anchor="middle" class="on-card tiny">ritual in progress</text>
+        </g>
+      </svg>
+    </figure>
+  )
+}
+{
+  id === 'day-one-journal' && (
+    <figure class="ride-note" aria-hidden="true">
+      <svg viewBox="0 0 170 110">
+        <path class="line draw" pathLength="1" d="M6 28 H60 C84 28 90 55 112 55" />
+        <path class="line draw late" pathLength="1" d="M6 82 H60 C84 82 90 55 112 55" />
+        <path class="line draw later" pathLength="1" d="M112 55 H146" />
+        <circle class="accent" cx="24" cy="28" r="3.5" />
+        <circle class="accent" cx="44" cy="28" r="3.5" />
+        <circle class="soft" cx="30" cy="82" r="3.5" />
+        <circle class="soft" cx="52" cy="82" r="3.5" />
+        <circle class="card pop" cx="112" cy="55" r="5" />
+        <path class="line" d="M152 49 V45 A5 5 0 0 1 162 45 V49" />
+        <rect class="card" x="149" y="49" width="16" height="13" rx="2.5" />
+        <text x="6" y="19">phone</text>
+        <text x="6" y="100">laptop</text>
+      </svg>
+      <figcaption>Merged, not overwritten.</figcaption>
+    </figure>
+  )
+}
+{
+  id === 'tumblr' && (
+    <figure class="ride-note" aria-hidden="true">
+      <svg viewBox="0 0 170 110">
+        <path class="ground" d="M0 96 H170" />
+        <g class="arm">
+          <rect class="card" x="23" y="52" width="140" height="8" rx="4" />
+          <path class="stripes" d="M50 52 h12 v8 h-12 Z M86 52 h12 v8 h-12 Z M122 52 h12 v8 h-12 Z" />
+        </g>
+        <rect class="ink" x="17" y="56" width="12" height="40" rx="2" />
+        <circle class="accent" cx="23" cy="56" r="5" />
+        <text x="96" y="90">50% open</text>
+      </svg>
+      <figcaption>The softer wall shipped.</figcaption>
+    </figure>
+  )
+}
+{
+  id === 'carlsberg-crm' && (
+    <figure class="ride-note" aria-hidden="true">
+      <svg viewBox="0 0 170 100">
+        <path class="line" d="M29 40 H53 M71 40 H95" />
+        <circle class="stage s1" cx="20" cy="40" r="9" />
+        <circle class="stage s2" cx="62" cy="40" r="9" />
+        <circle class="stage s3" cx="104" cy="40" r="9" />
+        <text x="20" y="68" text-anchor="middle">build</text>
+        <text x="62" y="68" text-anchor="middle">test</text>
+        <text x="104" y="68" text-anchor="middle">ship</text>
+        <circle class="card" cx="146" cy="42" r="14" />
+        <rect class="ink" x="143" y="22" width="6" height="5" rx="1" />
+        <path class="half" d="M146 42 V28 A14 14 0 0 1 146 56 Z" />
+        <path class="hand" d="M146 42 V31" />
+      </svg>
+      <figcaption>Release time, roughly halved.</figcaption>
+    </figure>
+  )
+}
+{
+  id === 'bynder' && (
+    <figure class="ride-note" aria-hidden="true">
+      <svg viewBox="0 0 170 120">
+        <g class="line">
+          <path class="draw" pathLength="1" d="M85 60 L32 24" />
+          <path class="draw late" pathLength="1" d="M85 60 L138 22" />
+          <path class="draw later" pathLength="1" d="M85 60 L30 98" />
+          <path class="draw latest" pathLength="1" d="M85 60 L140 98" />
+        </g>
+        <circle class="soft" cx="32" cy="24" r="7" />
+        <circle class="soft" cx="138" cy="22" r="7" />
+        <circle class="soft" cx="30" cy="98" r="7" />
+        <circle class="soft" cx="140" cy="98" r="7" />
+        <circle class="accent" cx="85" cy="60" r="13" />
+        <text x="85" y="63.5" text-anchor="middle" class="on-card strong">asset</text>
+        <text x="44" y="16">tags</text>
+        <text x="100" y="14">rights</text>
+        <text x="42" y="116">versions</text>
+        <text x="104" y="116">brand</text>
+      </svg>
+      <figcaption>One graph behind every asset.</figcaption>
+    </figure>
+  )
+}
+
+<style>
+  .ride-note {
+    --accent: var(--coral);
+    margin: 0;
+    width: 150px;
+    color: var(--ink, currentColor);
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  svg text {
+    fill: currentColor;
+    font-family: var(--font);
+    font-size: 9.5px;
+    opacity: 0.75;
+  }
+  svg text.strong {
+    font-weight: 700;
+    opacity: 1;
+  }
+  svg text.tiny {
+    font-size: 7.5px;
+  }
+  svg text.on-card {
+    fill: var(--navy);
+    opacity: 1;
+  }
+  figcaption {
+    margin-top: 8px;
+    color: var(--sub, currentColor);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  .line,
+  .line path,
+  .ground {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    opacity: 0.7;
+  }
+  .ground {
+    stroke-dasharray: 3 4;
+    opacity: 0.4;
+  }
+  .card {
+    fill: var(--paper);
+    stroke: currentColor;
+    stroke-width: 1.4;
+  }
+  .ink,
+  .node {
+    fill: currentColor;
+  }
+  .accent,
+  .pop,
+  .stripes {
+    fill: var(--accent);
+  }
+  .soft {
+    fill: var(--sea);
+    stroke: currentColor;
+    stroke-width: 1.2;
+  }
+  .route {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+  .stage {
+    fill: var(--paper);
+    stroke: currentColor;
+    stroke-width: 1.4;
+  }
+  .half {
+    fill: var(--sea);
+  }
+  .hand {
+    stroke: var(--navy);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  /* Moving parts, set to their "before" state; reaching the stop plays them once. */
+  .draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.1s var(--ease, ease-out);
+  }
+  .late {
+    transition-delay: 0.2s;
+  }
+  .later {
+    transition-delay: 0.45s;
+  }
+  .latest {
+    transition-delay: 0.6s;
+  }
+  .pop {
+    transform: scale(0);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.5s var(--ease, ease-out) 0.9s;
+  }
+  .swing {
+    transform-box: view-box;
+    transform-origin: 60px 22px;
+  }
+  .arm {
+    transform-box: view-box;
+    transform-origin: 23px 56px;
+    transition: transform 1.2s var(--ease, ease-out) 0.2s;
+  }
+  .stage {
+    transition: fill 0.4s ease;
+  }
+  .half,
+  .hand {
+    transform-box: view-box;
+    transform-origin: 146px 42px;
+  }
+  .half {
+    transform: scaleX(0);
+    transition: transform 0.9s var(--ease, ease-out) 0.9s;
+  }
+  .hand {
+    transition: transform 0.9s var(--ease, ease-out) 0.9s;
+  }
+
+  :global(.is-reached) .draw {
+    stroke-dashoffset: 0;
+  }
+  :global(.is-reached) .pop {
+    transform: scale(1);
+  }
+  :global(.is-reached) .swing {
+    animation: swing 1.8s var(--ease, ease-out) 0.2s 1;
+  }
+  :global(.is-reached) .arm {
+    transform: rotate(-26deg);
+  }
+  :global(.is-reached) .stage {
+    fill: var(--sea);
+  }
+  :global(.is-reached) .s2 {
+    transition-delay: 0.3s;
+  }
+  :global(.is-reached) .s3 {
+    transition-delay: 0.6s;
+  }
+  :global(.is-reached) .half {
+    transform: scaleX(1);
+  }
+  :global(.is-reached) .hand {
+    transform: rotate(180deg);
+  }
+
+  @keyframes swing {
+    0% {
+      transform: rotate(0deg);
+    }
+    25% {
+      transform: rotate(9deg);
+    }
+    50% {
+      transform: rotate(-6deg);
+    }
+    75% {
+      transform: rotate(3deg);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+
+  :global(.is-calm) .ride-note *,
+  :global(.is-calm) .ride-note {
+    transition: none !important;
+    animation: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ride-note * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>

@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ride · day to night · prototype</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('assets/space-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+:root {
+  --navy: #0b2b3a;
+  --muted: #46606b;
+  --light: #f2f7f6;
+  --light-muted: #dce6e8;
+  --coral: #ff7f6b;
+  --g: 120px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  color: var(--navy);
+  background: #0b2b3a;
+}
+::selection { background: var(--coral); color: var(--navy); }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; border-radius: 6px; }
+
+.page {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #bfe8dc 0%, #f4faf8 17%, #fff4e8 34%, #ffd9bf 50%, #f6a48e 57.5%, #8e4f6e 64%, #45406c 71%, #14344a 87%, #0b2b3a 100%);
+}
+.road, .rider, .finish { position: absolute; left: 0; top: 0; pointer-events: none; }
+.road { z-index: 0; overflow: visible; }
+.rider { z-index: 3; width: 100px; height: 84px; transform-origin: 0 0; color: var(--navy); transition: color 0.8s ease; will-change: transform; }
+.rider.is-night { color: var(--light); }
+.finish { z-index: 2; width: 30px; height: 44px; }
+
+.band { position: relative; z-index: 1; padding: 140px calc(var(--g) + 80px); }
+.day { --ink: var(--navy); --sub: var(--muted); --base: #fff; --card: #eef4f3; --shadow: 0 24px 48px #0b2b3a1a, 0 2px 6px #0b2b3a12; color: var(--ink); }
+.night { --ink: var(--light); --sub: var(--light-muted); --base: var(--navy); --card: #174a5f; --shadow: 0 24px 48px #00000059, 0 2px 6px #00000033; color: var(--ink); }
+
+.site-name { position: absolute; top: 48px; left: var(--g); font-size: 20px; font-weight: 700; text-decoration: none; }
+.menu-button {
+  position: fixed; z-index: 10; top: 40px; right: 60px;
+  width: 44px; height: 44px; border-radius: 50%; border: 0;
+  background: #fff; color: var(--navy); box-shadow: 0 6px 16px #0b2b3a1f;
+  display: grid; place-items: center; cursor: pointer;
+}
+.menu-button:hover { box-shadow: 0 8px 22px #0b2b3a33; }
+
+.hero { min-height: max(640px, calc(100svh - 140px)); padding-top: 200px; padding-left: var(--g); }
+.hero h1 { margin: 0; max-width: 1060px; font-size: clamp(40px, 4.7vw, 68px); line-height: 1.06; letter-spacing: -0.025em; font-weight: 700; text-wrap: balance; }
+.hero h1 a { text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 4px; text-underline-offset: 8px; }
+.psst { position: absolute; right: calc(var(--g) + 200px); bottom: 64px; margin: 0; font-size: 13px; color: var(--sub); }
+.sun { position: absolute; right: calc(var(--g) + 40px); bottom: 220px; width: 120px; height: 120px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 80px 30px #ff7f6b2e; }
+
+.stop { min-height: 760px; display: grid; grid-template-columns: 440px 520px; justify-content: space-between; align-items: center; column-gap: 60px; }
+.stop.left { grid-template-columns: 520px 440px; }
+.stop.left .stop__shot { order: -1; }
+.stop__text { display: flex; flex-direction: column; gap: 16px; }
+.stop__head { font-size: 15px; font-weight: 500; color: var(--sub); }
+.stop h2 { margin: 0; font-size: 56px; line-height: 1; letter-spacing: -0.025em; }
+.stop p { margin: 0; font-size: 18px; line-height: 1.5; max-width: 65ch; }
+.more { display: inline-flex; gap: 8px; align-items: center; padding-top: 8px; font-size: 17px; font-weight: 700; text-decoration: none; width: fit-content; }
+.more svg { transition: transform 0.3s var(--ease); }
+.more:hover svg { transform: translateX(4px); }
+.stop__shot img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: var(--shadow); background: var(--card); }
+
+.steps { border-radius: 16px; background: var(--card); box-shadow: var(--shadow); padding: 36px; display: flex; flex-direction: column; gap: 12px; }
+.steps strong { font-size: 16px; padding-bottom: 8px; }
+.steps span { display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border-radius: 23px; background: #fff; border: 1.5px solid var(--navy); color: var(--navy); font-weight: 500; width: fit-content; }
+.steps span:last-of-type { background: var(--coral); }
+.steps small { font-size: 13px; color: var(--sub); padding-top: 6px; }
+
+.milestone {
+  position: absolute; top: 50%; width: 64px; height: 64px; margin-top: -32px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 15px; font-weight: 700;
+  background: var(--base); border: 2px solid var(--ink); color: var(--ink);
+  transition: background-color 0.6s var(--ease), color 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.stop.right .milestone { left: calc(100% - var(--g) - 32px); }
+.stop.left .milestone { left: calc(var(--g) - 32px); }
+.stop.is-passed .milestone { background: var(--coral); color: var(--navy); border-color: var(--navy); transform: scale(1.08); }
+
+.js .stop__text, .js .stop__shot { transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+.js .stop:not(.is-reached) .stop__text, .js .stop:not(.is-reached) .stop__shot { opacity: 0.7; transform: translateY(16px); }
+
+.hello { min-height: 660px; padding-top: 130px; display: flex; flex-direction: column; gap: 28px; }
+.hello p { margin: 0; max-width: 560px; font-size: 18px; line-height: 1.5; }
+.hello h2 { margin: 0; font-size: clamp(72px, 11.7vw, 168px); line-height: 0.96; letter-spacing: -0.035em; }
+.email { display: inline-flex; align-items: center; height: 56px; padding: 0 28px; border-radius: 28px; background: var(--coral); color: var(--navy); font-size: 20px; font-weight: 700; text-decoration: none; width: fit-content; transition: transform 0.3s var(--ease); }
+.email:hover { transform: translateY(-2px); }
+.links { display: flex; gap: 32px; padding-top: 12px; flex-wrap: wrap; }
+.links a { display: inline-flex; gap: 8px; align-items: center; font-size: 16px; font-weight: 500; text-decoration: none; }
+.links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.moon { position: absolute; right: calc(var(--g) + 100px); top: 80px; width: 110px; height: 110px; }
+.star { position: absolute; border-radius: 50%; background: var(--light); }
+
+dialog { border: 0; padding: 0; margin: 0; width: 100%; max-width: none; height: 100%; max-height: none; background: var(--navy); color: var(--light); }
+dialog::backdrop { background: transparent; }
+dialog nav { display: flex; flex-direction: column; gap: 12px; padding: 140px var(--g); }
+dialog nav a { font-size: clamp(40px, 6vw, 72px); font-weight: 700; text-decoration: none; letter-spacing: -0.025em; }
+dialog nav a:hover { color: var(--coral); }
+dialog .menu-button { background: var(--light); }
+
+@media (max-width: 1159px) {
+  .stop, .stop.left { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 759px) {
+  .band { padding: 104px calc(var(--g) + 22px); }
+  .hero { padding-top: 150px; padding-left: calc(var(--g) + 8px); min-height: max(560px, calc(100svh - 80px)); }
+  .site-name { top: 32px; left: calc(var(--g) + 8px); }
+  .menu-button { top: 22px; right: 20px; }
+  .psst { right: calc(var(--g) + 30px); bottom: 40px; }
+  .sun { width: 72px; height: 72px; bottom: 150px; }
+  .stop, .stop.left { min-height: 0; grid-template-columns: 1fr; row-gap: 28px; }
+  .stop.left .stop__shot { order: 0; }
+  .stop h2 { font-size: 40px; }
+  .stop p { font-size: 17px; }
+  .milestone { width: 40px; height: 40px; margin-top: -20px; font-size: 11px; }
+  .stop.right .milestone { left: calc(100% - var(--g) - 20px); }
+  .stop.left .milestone { left: calc(var(--g) - 20px); }
+  .steps { padding: 24px; }
+  .moon { width: 72px; height: 72px; top: 48px; right: calc(var(--g) + 30px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .js .stop:not(.is-reached) .stop__text, .js .stop:not(.is-reached) .stop__shot { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <svg class="road" id="road" aria-hidden="true">
+    <defs>
+      <linearGradient id="road-ink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1">
+        <stop id="ink-a" offset="0.5" stop-color="#0b2b3a" />
+        <stop id="ink-b" offset="0.6" stop-color="#f2f7f6" />
+      </linearGradient>
+      <linearGradient id="road-band" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1">
+        <stop id="band-a" offset="0.5" stop-color="#0b2b3a" stop-opacity="0.06" />
+        <stop id="band-b" offset="0.6" stop-color="#f2f7f6" stop-opacity="0.08" />
+      </linearGradient>
+    </defs>
+    <path id="road-wide" fill="none" stroke="url(#road-band)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="road-line" fill="none" stroke="url(#road-ink)" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 12" />
+  </svg>
+
+  <button class="menu-button" type="button" aria-label="Menu" aria-haspopup="dialog" data-menu-open>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14" /></svg>
+  </button>
+  <dialog id="menu" aria-label="Menu">
+    <button class="menu-button" type="button" aria-label="Close menu" data-menu-close>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+    <nav>
+      <a href="#work" data-menu-close>Work</a>
+      <a href="https://joaofsantos.jfs-csantos.workers.dev/work/">Work history</a>
+      <a href="mailto:hello@joaofsantos.com">Contact</a>
+    </nav>
+  </dialog>
+
+  <section class="band hero day" id="hero" aria-labelledby="hero-title">
+    <a class="site-name" href="#hero">João Santos</a>
+    <h1 id="hero-title">Hi, I’m João, a Senior Product Engineer who’s spent 13 years shipping whole web products, lately with AI inside them. Scroll for my <a href="#work">work</a>.</h1>
+    <div class="sun" aria-hidden="true"></div>
+    <p class="psst">*psst, Links are in the sentence</p>
+  </section>
+
+  <section class="band stop day right" id="work" aria-labelledby="maio-title">
+    <div class="milestone" aria-hidden="true">2026</div>
+    <div class="stop__text">
+      <span class="stop__head">2026 · Maio Labs</span>
+      <h2 id="maio-title">AI assistant for clinics</h2>
+      <p>I was principal contributor to a multi-tenant healthcare platform for clinics. I designed its access control and built the tools behind its AI assistant, and swapped the embedding search in my first design for navigation that asks the model last, so clinic staff get predictable results. It reached client testing as an MVP.</p>
+      <a class="more" href="https://joaofsantos.jfs-csantos.workers.dev/work/maio-labs/">Read more <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+    </div>
+    <div class="stop__shot">
+      <div class="steps" role="img" aria-label="How the assistant finds a screen: exact path, then cache, then keyword match, and the model last.">
+        <strong>How the assistant finds a screen</strong>
+        <span>Exact path</span>
+        <span style="margin-left: 44px">Cache</span>
+        <span style="margin-left: 88px">Keyword match</span>
+        <span style="margin-left: 132px">Model, last</span>
+        <small>Each step answers only when the one before it can’t.</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="band stop day left" aria-labelledby="or-title">
+    <div class="milestone" aria-hidden="true">2025</div>
+    <div class="stop__text">
+      <span class="stop__head">2025 to 2026 · Career break</span>
+      <h2 id="or-title">Offline Rituals</h2>
+      <p>On parental leave I designed, built and launched a paid monthly ritual service by myself, and I still run it. Rituals go out by email, SMS and a web app people use for journaling.</p>
+      <a class="more" href="https://joaofsantos.jfs-csantos.workers.dev/work/offline-rituals/">Read more <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+    </div>
+    <div class="stop__shot"><img src="assets/offline-rituals.webp" width="1040" height="650" alt="The Offline Rituals home page" loading="lazy"></div>
+  </section>
+
+  <section class="band stop day right" aria-labelledby="do-title">
+    <div class="milestone" aria-hidden="true">2024</div>
+    <div class="stop__text">
+      <span class="stop__head">2024 to 2025 · Automattic</span>
+      <h2 id="do-title">Day One Journal</h2>
+      <p>I worked on Day One’s web app, where journals are encrypted in the browser and keep working offline. The server kept the last write, so I built the client-side merging that stops one device’s edits from overwriting another’s, plus virtualized lists for big journals.</p>
+      <a class="more" href="https://joaofsantos.jfs-csantos.workers.dev/work/day-one-journal/">Read more <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+    </div>
+    <div class="stop__shot"><img src="assets/day-one-journal.webp" width="1040" height="780" alt="A journal open in the Day One web app" loading="lazy"></div>
+  </section>
+
+  <section class="band stop day left" aria-labelledby="tu-title">
+    <div class="milestone" aria-hidden="true">2022</div>
+    <div class="stop__text">
+      <span class="stop__head">2022 to 2024 · Automattic</span>
+      <h2 id="tu-title">Tumblr</h2>
+      <p>I owned Tumblr’s signup, onboarding and content discovery, and led their rebuild. Tested against a holdout, it brought roughly 2% more signups and 5% more daily active users. I also built the login-wall experiment and argued for the softer version that later shipped.</p>
+      <a class="more" href="https://joaofsantos.jfs-csantos.workers.dev/work/tumblr/">Read more <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+    </div>
+    <div class="stop__shot"><img src="assets/tumblr-onboarding.webp" width="1040" height="630" alt="Tumblr onboarding: picking topics to follow" loading="lazy"></div>
+  </section>
+
+  <section class="band stop night right" aria-labelledby="cb-title">
+    <div class="milestone" aria-hidden="true">2019</div>
+    <div class="stop__text">
+      <span class="stop__head">2019 to 2021 · Carlsberg Group</span>
+      <h2 id="cb-title">Carlsberg CRM</h2>
+      <p>I led development of an offline-first CRM app for Carlsberg’s sales reps that replaced licensed software. As Tech Lead for five engineers I set up the pipeline that cut release time by roughly 50%, and got teams I didn’t manage onto one design system.</p>
+      <a class="more" href="https://joaofsantos.jfs-csantos.workers.dev/work/carlsberg-crm/">Read more <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+    </div>
+    <div class="stop__shot"><img src="assets/carlsberg-map.webp" width="1040" height="726" alt="The map view of the Carlsberg CRM app" loading="lazy"></div>
+  </section>
+
+  <section class="band stop night left" aria-labelledby="by-title">
+    <div class="milestone" aria-hidden="true">2016</div>
+    <div class="stop__text">
+      <span class="stop__head">2016 to 2019 · Bynder</span>
+      <h2 id="by-title">Bynder</h2>
+      <p>I built integrations and core product features for Bynder’s digital asset management platform, and implemented its GraphQL architecture for data management across the product. From 2018 I led the frontend chapter of five engineers.</p>
+      <a class="more" href="https://joaofsantos.jfs-csantos.workers.dev/work/bynder/">Read more <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+    </div>
+    <div class="stop__shot"><img src="assets/bynder.webp" width="1040" height="780" alt="Brand guidelines in Bynder" loading="lazy"></div>
+  </section>
+
+  <section class="band hello night" id="contact" aria-labelledby="hello-title">
+    <svg class="moon" viewBox="0 0 110 110" aria-hidden="true"><path d="M78 8 A50 50 0 1 0 102 72 A40 40 0 1 1 78 8 Z" fill="#f2f7f6" /></svg>
+    <p>Available now for senior and staff product roles, permanent or contract. I’m in Lisbon and work remotely, on European hours.</p>
+    <h2 id="hello-title">Say hello.</h2>
+    <a class="email" href="mailto:hello@joaofsantos.com">hello@joaofsantos.com</a>
+    <div class="links">
+      <a href="mailto:hello@joaofsantos.com"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>Email</a>
+      <a href="https://www.linkedin.com/in/jfcsantos" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" /><rect x="2" y="9" width="4" height="12" /><circle cx="4" cy="4" r="2" /></svg>LinkedIn</a>
+      <a href="https://joaofsantos.jfs-csantos.workers.dev/assets/jsantos-cv.pdf" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M16 13H8M16 17H8" /></svg>Resume</a>
+    </div>
+  </section>
+
+  <svg class="finish" id="finish" viewBox="0 0 30 44" aria-hidden="true">
+    <path d="M3 44V2" stroke="#f2f7f6" stroke-width="2" stroke-linecap="round" />
+    <path d="M3 2L28 9L3 16Z" fill="#ff7f6b" />
+  </svg>
+
+  <svg class="rider" id="rider" viewBox="0 0 100 84" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M36 37L27 7" stroke-width="2" />
+    <path d="M27 7L11 11L28 15Z" fill="#ff7f6b" stroke="none" />
+    <circle cx="22" cy="62" r="18" />
+    <circle cx="78" cy="62" r="18" />
+    <g id="spokes-rear" stroke-width="1.2" opacity="0.55"><path d="M22 45v34M7.3 53.5l29.4 17M7.3 70.5l29.4-17" /></g>
+    <g id="spokes-front" stroke-width="1.2" opacity="0.55"><path d="M78 45v34M63.3 53.5l29.4 17M63.3 70.5l29.4-17" /></g>
+    <path d="M22 62L46 62L40 40L22 62 M40 40L69 38L70 44L46 62 M70 44L78 62 M69 38L67 32L74 31 M34 36L44 36 M40 40L39 36" />
+    <path d="M40 33L60 18 M60 18L67 25L73 31" />
+    <path id="legs" d="M40 33L57 41L53 66 M40 33L51 47L39 58" />
+    <circle cx="66" cy="9" r="6.5" />
+  </svg>
+</div>
+
+<script>
+(() => {
+  document.documentElement.classList.add('js');
+  const page = document.getElementById('page');
+  const road = document.getElementById('road');
+  const wide = document.getElementById('road-wide');
+  const line = document.getElementById('road-line');
+  const rider = document.getElementById('rider');
+  const legs = document.getElementById('legs');
+  const spokesRear = document.getElementById('spokes-rear');
+  const spokesFront = document.getElementById('spokes-front');
+  const finish = document.getElementById('finish');
+  const hero = document.getElementById('hero');
+  const stops = [...document.querySelectorAll('.stop')];
+  const hello = document.getElementById('contact');
+  const measure = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  measure.setAttribute('fill', 'none');
+  measure.setAttribute('stroke', 'none');
+  road.appendChild(measure);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Sky: colour stops pinned to sections, so night always starts at Carlsberg whatever the layout.
+  const SKY = [['#bfe8dc', 0, 0], ['#f4faf8', 1, 0.34], ['#fff4e8', 2, 0.67], ['#ffd9bf', 3, 0.94], ['#f6a48e', 4, 0.53], ['#8e4f6e', 5, 0.04], ['#45406c', 5, 0.59], ['#14344a', 6, 0.85], ['#0b2b3a', 7, 1]];
+
+  let geo = null;
+  let cur = 0;
+  let face = 1;
+  let last = 0;
+  let raf = 0;
+
+  function layout() {
+    const W = page.clientWidth;
+    const H = page.offsetHeight;
+    const vh = innerHeight;
+    const mobile = W < 760;
+    const g = mobile ? 40 : Math.round(Math.min(120, Math.max(56, W * 0.083)));
+    page.style.setProperty('--g', `${g}px`);
+    const R = mobile ? 44 : 120;
+    const K = R * 0.5523;
+    const L = g;
+    const RT = W - g;
+    const bands = [hero, ...stops];
+    const ys = bands.map((b) => b.offsetTop + b.offsetHeight);
+    const sections = [hero, ...stops, hello];
+    const xEnd = Math.round(W * (mobile ? 0.72 : 0.68));
+
+    const len = (d) => { measure.setAttribute('d', d); return measure.getTotalLength(); };
+    let d = `M -40 ${ys[0]} H ${RT - R}`;
+    const turnEnd = [], turnStart = [], miles = [];
+    for (let k = 0; k < 6; k++) {
+      const y = ys[k], y2 = ys[k + 1], right = k % 2 === 0, x = right ? RT : L;
+      d += right ? ` C ${RT - R + K} ${y} ${RT} ${y + R - K} ${RT} ${y + R}` : ` C ${L + R - K} ${y} ${L} ${y + R - K} ${L} ${y + R}`;
+      turnEnd[k] = len(d);
+      d += ` V ${(y + y2) / 2}`;
+      miles[k] = len(d);
+      d += ` V ${y2 - R}`;
+      turnStart[k + 1] = len(d);
+      d += right ? ` C ${x} ${y2 - R + K} ${RT - R + K} ${y2} ${RT - R} ${y2}` : ` C ${x} ${y2 - R + K} ${L + R - K} ${y2} ${L + R} ${y2}`;
+      d += ` H ${right ? L + R : k === 5 ? xEnd : RT - R}`;
+    }
+    const total = len(d);
+    measure.setAttribute('d', d);
+    road.setAttribute('width', W);
+    road.setAttribute('height', H);
+    road.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    wide.setAttribute('d', d);
+    line.setAttribute('d', d);
+
+    // Road colour fades from navy to off-white around the 2022 milestone, where the sky turns.
+    const switchY = (ys[3] + ys[4]) / 2;
+    for (const grad of ['road-ink', 'road-band']) document.getElementById(grad).setAttribute('y2', H);
+    const a = Math.max(0, (switchY - 220) / H), b = Math.min(1, (switchY + 220) / H);
+    for (const id of ['ink-a', 'band-a']) document.getElementById(id).setAttribute('offset', a);
+    for (const id of ['ink-b', 'band-b']) document.getElementById(id).setAttribute('offset', b);
+
+    const at = (i, f) => (i >= sections.length ? H : sections[i].offsetTop + sections[i].offsetHeight * f);
+    page.style.background = `linear-gradient(180deg, ${SKY.map(([c, i, f]) => `${c} ${((at(i, f) / H) * 100).toFixed(2)}%`).join(', ')})`;
+
+    finish.style.transform = `translate(${xEnd - 3}px, ${ys[6] - 44}px)`;
+
+    // Scroll anchor (60% down the viewport) -> distance along the road.
+    // Straights down the sides follow the anchor; each switchback is ridden while the anchor crosses the band edge.
+    const gaps = ys.slice(0, 6).map((y, k) => ys[k + 1] - y - 2 * R);
+    const E = Math.max(0, Math.min(150, Math.min(...gaps) / 2 - 40));
+    const start = L + (mobile ? 70 : 140) + 40;
+    const pts = [[vh * 0.6, start], [ys[0] + R + E, turnEnd[0]]];
+    for (let k = 1; k < 6; k++) pts.push([ys[k] - R - E, turnStart[k]], [ys[k] + R + E, turnEnd[k]]);
+    pts.push([ys[6] - R - E, turnStart[6]], [H - vh * 0.4, total - 46]);
+    for (let i = 1; i < pts.length; i++) if (pts[i][0] <= pts[i - 1][0]) pts[i][0] = pts[i - 1][0] + 1;
+
+    // Content settles when the rider starts the bend above its stop.
+    const entries = [0, ...turnStart.slice(1, 6)];
+    geo = { pts, total, start, miles, entries, nightAt: miles[3], scale: mobile ? 0.55 : 1, mid: W / 2 };
+    if (!last) cur = target();
+  }
+
+  function target() {
+    if (reduced.matches) return geo.start;
+    const a = scrollY + innerHeight * 0.6;
+    const p = geo.pts;
+    if (a <= p[0][0]) return p[0][1];
+    for (let i = 1; i < p.length; i++) {
+      if (a <= p[i][0]) {
+        const t = (a - p[i - 1][0]) / (p[i][0] - p[i - 1][0]);
+        return p[i - 1][1] + t * (p[i][1] - p[i - 1][1]);
+      }
+    }
+    return p[p.length - 1][1];
+  }
+
+  // Two-link leg: hip to knee to pedal, knee bent forward.
+  function leg(fx, fy) {
+    const hx = 40, hy = 33, a1 = 19, a2 = 20;
+    const dx = fx - hx, dy = fy - hy;
+    const dist = Math.min(a1 + a2 - 0.1, Math.max(Math.abs(a1 - a2) + 0.1, Math.hypot(dx, dy)));
+    const phi = Math.atan2(dy, dx);
+    const alpha = Math.acos((a1 * a1 + dist * dist - a2 * a2) / (2 * a1 * dist));
+    const kx = hx + a1 * Math.cos(phi - alpha), ky = hy + a1 * Math.sin(phi - alpha);
+    return `M${hx} ${hy}L${kx.toFixed(1)} ${ky.toFixed(1)}L${fx.toFixed(1)} ${fy.toFixed(1)}`;
+  }
+
+  // Which way the rider faces: along the straights, and on the side roads the way he was riding before the bend.
+  function heading() {
+    const p = measure.getPointAtLength(cur);
+    const ahead = cur + 2 <= geo.total;
+    const q = measure.getPointAtLength(ahead ? cur + 2 : cur - 2);
+    const dx = ahead ? q.x - p.x : p.x - q.x, dy = ahead ? q.y - p.y : p.y - q.y;
+    return { p, dx, dy, facing: dx < -0.05 ? -1 : dx > 0.05 ? 1 : p.x < geo.mid ? -1 : 1 };
+  }
+
+  function draw() {
+    const { p, dx, dy, facing } = heading();
+    // Upright, leaning with the road up to 35°: steep side roads read as a descent, not a wall.
+    const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+    let theta = facing < 0 ? angle - 180 : angle;
+    theta = ((theta + 540) % 360) - 180;
+    theta = Math.max(-35, Math.min(35, theta));
+    if (reduced.matches) face = facing;
+    rider.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${theta}deg) scale(${face * geo.scale}, ${geo.scale}) translate(-50px, -82px)`;
+
+    const wheel = (cur / 18) * (180 / Math.PI);
+    spokesRear.setAttribute('transform', `rotate(${wheel} 22 62)`);
+    spokesFront.setAttribute('transform', `rotate(${wheel} 78 62)`);
+    const c = cur / 18 / 2.4;
+    const fx = 46 + 7.5 * Math.cos(c), fy = 62 + 7.5 * Math.sin(c);
+    const gx = 46 - 7.5 * Math.cos(c), gy = 62 - 7.5 * Math.sin(c);
+    legs.setAttribute('d', `${leg(fx, fy)} ${leg(gx, gy)} M${gx.toFixed(1)} ${gy.toFixed(1)}L${fx.toFixed(1)} ${fy.toFixed(1)}`);
+
+    rider.classList.toggle('is-night', cur >= geo.nightAt);
+    stops.forEach((s, i) => {
+      s.classList.toggle('is-reached', reduced.matches || cur >= geo.entries[i] - 1);
+      s.classList.toggle('is-passed', !reduced.matches && cur >= geo.miles[i] - 1);
+    });
+  }
+
+  function tick(now) {
+    const dt = last ? Math.min(64, now - last) : 16.7;
+    last = now;
+    const goal = target();
+    const k = reduced.matches ? 1 : 1 - Math.pow(1 - 0.12, dt / 16.7);
+    cur += (goal - cur) * k;
+    if (Math.abs(goal - cur) < 0.3) cur = goal;
+    // Turn around through edge-on rather than mirroring in one frame.
+    const facing = heading().facing;
+    face += (facing - face) * (1 - Math.pow(1 - 0.22, dt / 16.7));
+    if (Math.abs(facing - face) < 0.01) face = facing;
+    draw();
+    raf = cur === goal && face === facing ? 0 : requestAnimationFrame(tick);
+    if (!raf) last = 0;
+  }
+
+  const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const relayout = () => { layout(); draw(); wake(); };
+
+  addEventListener('scroll', wake, { passive: true });
+  addEventListener('resize', relayout);
+  reduced.addEventListener('change', relayout);
+  new ResizeObserver(relayout).observe(page);
+  document.fonts.ready.then(relayout);
+
+  const menu = document.getElementById('menu');
+  document.querySelector('[data-menu-open]').addEventListener('click', () => menu.showModal());
+  menu.querySelectorAll('[data-menu-close]').forEach((el) => el.addEventListener('click', () => menu.close()));
+
+  // A few stars in the night sky, placed once.
+  const night = [stops[5], hello];
+  const seed = [[0.72, 0.18, 3], [0.84, 0.3, 2], [0.78, 0.52, 4], [0.95, 0.44, 2], [0.68, 0.76, 2], [0.88, 0.85, 3], [0.04, 0.4, 2], [0.73, 0.1, 2], [0.93, 0.62, 3], [0.69, 0.78, 2], [0.86, 0.94, 2], [0.03, 0.7, 3], [0.43, 0.88, 2], [0.61, 0.95, 3]];
+  seed.forEach(([x, y, r], i) => {
+    const s = document.createElement('span');
+    s.className = 'star';
+    Object.assign(s.style, { left: `${x * 100}%`, top: `${y * 100}%`, width: `${r * 2}px`, height: `${r * 2}px`, opacity: 0.4 + (i % 3) * 0.2 });
+    s.setAttribute('aria-hidden', 'true');
+    night[i % 2].appendChild(s);
+  });
+
+  relayout();
+})();
+</script>
+</body>
+</html>

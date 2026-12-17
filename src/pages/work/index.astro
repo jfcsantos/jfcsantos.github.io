@@ -7,10 +7,10 @@ import TopBand from '@/components/TopBand.astro';
 import { site } from '@/content/data';
 import Base from '@/layouts/Base.astro';
 import { breadcrumbSchema } from '@/lib/seo';
-import { getWork, hasPage, monthRange, workPath, type WorkEntry } from '@/lib/work';
+import { getWork, isPublished, monthRange, workPath, type WorkEntry } from '@/lib/work';
 
 const description =
-  'Work history of João Santos, Senior Product Engineer: Maio Labs (a healthcare SaaS platform and its AI assistant), Automattic (Tumblr, Day One), Carlsberg Group, Bynder, Cancer Research UK and earlier roles, from 2013 to today.';
+  'Work history of João Santos, Senior Product Engineer: every role since 2013, newest first. Maio Labs, Offline Rituals, Automattic (Day One, Tumblr), Carlsberg Group, Bynder, Cancer Research UK and earlier roles, with dates, responsibilities and results.';
 
 // Entries come newest first, so each company appears where its latest role starts.
 const companies = new Map<string, WorkEntry[]>();
@@ -37,7 +37,7 @@ for (const entry of await getWork()) {
       <Crumbs trail={[{ label: 'Home', url: '/' }, { label: 'Work history' }]} />
       <h1>Work history</h1>
       <p class="page-head__summary">
-        Every role since 2013, from HP intranets to a healthcare SaaS platform with an AI assistant. <a href={site.resume}>Resume (PDF)</a>
+        Every role since 2013, newest first. The short version is my <a href={site.resume}>CV (PDF)</a>.
       </p>
     </header>
     <div class="page-body page-body--list">
@@ -67,9 +67,9 @@ for (const entry of await getWork()) {
                           <span>{category}</span>
                         ))}
                       </div>
-                      {hasPage(entry) ? (
+                      {isPublished(entry) ? (
                         <a class="more-link" href={workPath(entry)}>
-                          Read more
+                          View case study<span class="sr-only">: {entry.data.name ?? entry.data.company}</span>
                           <Icon name="arrow" />
                         </a>
                       ) : null}
@@ -78,7 +78,7 @@ for (const entry of await getWork()) {
                       <img
                         class="role__shot"
                         src={entry.data.image}
-                        alt={`${entry.data.name ?? entry.data.company} screenshot`}
+                        alt={entry.data.imageAlt ?? `${entry.data.name ?? entry.data.company} screenshot`}
                         loading="lazy"
                         decoding="async"
                         style={`object-position: ${entry.data.focus ?? 'top'}`}

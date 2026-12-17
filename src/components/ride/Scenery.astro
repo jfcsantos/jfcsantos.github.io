@@ -1,6 +1,6 @@
 ---
 /**
- * Roadside scenery on /ride/: thin line drawings in the margins and beside the road crossings, one or two per
+ * Roadside scenery on the home page: thin line drawings in the margins and beside the road crossings, one or two per
  * section, faint enough to stay behind the case studies. Linework takes the section's text colour; the only colour
  * is a touch of coral. A few move gently (balloon, flame, kite, beam) and hold still in calm mode or with reduced
  * motion. Positions assume the road layout in `road.ts`: each stop's side road runs down at `--g` from its edge, and
@@ -30,7 +30,7 @@ const { at } = Astro.props;
   )
 }
 {
-  at === 'maio-labs' && (
+  at === 'tumblr' && (
     <>
       <svg class="prop balloon wide" viewBox="0 0 40 64" aria-hidden="true">
         <g class="bob">
@@ -40,7 +40,7 @@ const { at } = Astro.props;
           <rect class="accent" x="15" y="52" width="10" height="8" rx="1.5" />
         </g>
       </svg>
-      <svg class="prop contours contours--right wide" viewBox="0 0 120 220" aria-hidden="true">
+      <svg class="prop contours contours--left wide" viewBox="0 0 120 220" aria-hidden="true">
         <path d="M60 10 C100 14 116 60 110 110 C104 160 90 208 56 210 C22 212 6 160 10 110 C14 60 24 6 60 10 Z" />
         <path d="M60 40 C88 44 96 76 92 110 C88 146 80 178 58 180 C34 182 26 150 28 112 C30 76 36 38 60 40 Z" />
         <path d="M60 72 C76 74 80 92 78 110 C76 130 70 148 58 148 C46 148 42 130 44 112 C46 92 48 70 60 72 Z" />
@@ -54,9 +54,16 @@ const { at } = Astro.props;
   )
 }
 {
-  at === 'offline-rituals' && (
+  at === 'maio-labs' && (
     <>
-      <svg class="prop contours contours--left wide" viewBox="0 0 120 220" aria-hidden="true">
+      <svg class="prop kite wide" viewBox="0 0 40 92" aria-hidden="true">
+        <g class="sway">
+          <path d="M20 2 L34 20 L20 44 L6 20 Z M20 2 V44 M6 20 H34" />
+          <path d="M20 44 C14 54 26 62 20 72 C15 80 22 86 20 90" />
+          <path class="accent" d="M16 56 L20 59 L16 62 Z M24 66 L20 69 L24 72 Z" />
+        </g>
+      </svg>
+      <svg class="prop contours contours--right wide" viewBox="0 0 120 220" aria-hidden="true">
         <path d="M60 10 C100 14 116 60 110 110 C104 160 90 208 56 210 C22 212 6 160 10 110 C14 60 24 6 60 10 Z" />
         <path d="M60 40 C88 44 96 76 92 110 C88 146 80 178 58 180 C34 182 26 150 28 112 C30 76 36 38 60 40 Z" />
         <path d="M60 72 C76 74 80 92 78 110 C76 130 70 148 58 148 C46 148 42 130 44 112 C46 92 48 70 60 72 Z" />
@@ -71,28 +78,11 @@ const { at } = Astro.props;
   )
 }
 {
-  at === 'day-one-journal' && (
+  at === 'carlsberg-crm' && (
     <>
-      <svg class="prop kite wide" viewBox="0 0 40 92" aria-hidden="true">
-        <g class="sway">
-          <path d="M20 2 L34 20 L20 44 L6 20 Z M20 2 V44 M6 20 H34" />
-          <path d="M20 44 C14 54 26 62 20 72 C15 80 22 86 20 90" />
-          <path class="accent" d="M16 56 L20 59 L16 62 Z M24 66 L20 69 L24 72 Z" />
-        </g>
-      </svg>
-      <svg class="prop pines pines--bend" viewBox="0 0 46 52" aria-hidden="true">
+      <svg class="prop pines" viewBox="0 0 46 52" aria-hidden="true">
         <path d="M12 2 V50 M12 8 L7 14 M12 8 L17 14 M12 17 L5 25 M12 17 L19 25 M12 27 L3 37 M12 27 L21 37" />
         <path d="M34 16 V50 M34 21 L30 26 M34 21 L38 26 M34 29 L28 36 M34 29 L40 36 M34 38 L27 45 M34 38 L41 45" />
-      </svg>
-    </>
-  )
-}
-{
-  at === 'tumblr' && (
-    <>
-      <svg class="prop contours contours--left wide" viewBox="0 0 120 220" aria-hidden="true">
-        <path d="M60 10 C100 14 116 60 110 110 C104 160 90 208 56 210 C22 212 6 160 10 110 C14 60 24 6 60 10 Z" />
-        <path d="M60 40 C88 44 96 76 92 110 C88 146 80 178 58 180 C34 182 26 150 28 112 C30 76 36 38 60 40 Z" />
       </svg>
       <svg class="prop lighthouse" viewBox="0 0 150 64" aria-hidden="true">
         <path class="beam" d="M118 14 L8 4 V26 Z" />
@@ -103,26 +93,35 @@ const { at } = Astro.props;
   )
 }
 {
-  at === 'carlsberg-crm' && (
-    <svg class="prop pines pines--night" viewBox="0 0 70 52" aria-hidden="true">
-      <path d="M12 2 V50 M12 8 L7 14 M12 8 L17 14 M12 17 L5 25 M12 17 L19 25 M12 27 L3 37 M12 27 L21 37" />
-      <path d="M34 16 V50 M34 21 L30 26 M34 21 L38 26 M34 29 L28 36 M34 29 L40 36 M34 38 L27 45 M34 38 L41 45" />
-      <path d="M56 10 V50 M56 15 L51 21 M56 15 L61 21 M56 24 L49 32 M56 24 L63 32 M56 34 L47 43 M56 34 L65 43" />
-    </svg>
+  at === 'day-one-journal' && (
+    <>
+      <svg class="prop pines pines--night" viewBox="0 0 70 52" aria-hidden="true">
+        <path d="M12 2 V50 M12 8 L7 14 M12 8 L17 14 M12 17 L5 25 M12 17 L19 25 M12 27 L3 37 M12 27 L21 37" />
+        <path d="M34 16 V50 M34 21 L30 26 M34 21 L38 26 M34 29 L28 36 M34 29 L40 36 M34 38 L27 45 M34 38 L41 45" />
+        <path d="M56 10 V50 M56 15 L51 21 M56 15 L61 21 M56 24 L49 32 M56 24 L63 32 M56 34 L47 43 M56 34 L65 43" />
+      </svg>
+      <svg class="prop contours contours--left wide" viewBox="0 0 120 220" aria-hidden="true">
+        <path d="M60 10 C100 14 116 60 110 110 C104 160 90 208 56 210 C22 212 6 160 10 110 C14 60 24 6 60 10 Z" />
+        <path d="M60 40 C88 44 96 76 92 110 C88 146 80 178 58 180 C34 182 26 150 28 112 C30 76 36 38 60 40 Z" />
+        <path d="M60 72 C76 74 80 92 78 110 C76 130 70 148 58 148 C46 148 42 130 44 112 C46 92 48 70 60 72 Z" />
+      </svg>
+    </>
   )
 }
 {
-  at === 'bynder' && (
-    <svg class="prop plough wide" viewBox="0 0 120 70" aria-hidden="true">
-      <path d="M4 50 L26 44 L44 48 L60 38 L92 40 L104 14 L72 10 L60 38" />
-      <circle cx="4" cy="50" r="2" />
-      <circle cx="26" cy="44" r="2" />
-      <circle cx="44" cy="48" r="2" />
-      <circle cx="60" cy="38" r="2" />
-      <circle cx="92" cy="40" r="2" />
-      <circle cx="104" cy="14" r="2" />
-      <circle class="accent" cx="72" cy="10" r="2.5" />
-    </svg>
+  at === 'offline-rituals' && (
+    <>
+      <svg class="prop tufts" viewBox="0 0 90 14" aria-hidden="true">
+        <path d="M2 13 L4 5 M6 13 L7 2 M10 13 L12 6" />
+        <path d="M40 13 L42 7 M44 13 L45 3 M48 13 L50 8" />
+        <path d="M76 13 L78 4 M80 13 L82 7" />
+        <circle class="accent" cx="45" cy="3" r="2" />
+      </svg>
+      <svg class="prop house" viewBox="0 0 64 52" aria-hidden="true">
+        <path d="M6 50 V24 L30 6 L54 24 V50 Z M26 50 V36 H36 V50 M42 15 V6 H48 V19 M2 50 H62" />
+        <rect class="accent" x="13" y="28" width="9" height="9" rx="1" />
+      </svg>
+    </>
   )
 }
 
@@ -186,6 +185,12 @@ const { at } = Astro.props;
     left: calc(var(--g) + 190px);
     width: 70px;
   }
+  .house {
+    left: calc(var(--g) + 40px);
+    bottom: 22px;
+    width: 64px;
+    height: 52px;
+  }
   .lighthouse {
     right: calc(var(--g) + 150px);
     bottom: 22px;
@@ -229,13 +234,6 @@ const { at } = Astro.props;
     width: 40px;
     height: 92px;
   }
-  .plough {
-    right: calc(var(--g) * 0.5);
-    top: 48px;
-    width: 120px;
-    height: 70px;
-    opacity: 0.5;
-  }
 
   @media (prefers-reduced-motion: no-preference) {
     .bob {
@@ -254,6 +252,13 @@ const { at } = Astro.props;
     .lighthouse .beam {
       animation: sweep 5s ease-in-out infinite;
     }
+  }
+  /* Only sections near the screen animate; the script marks them with `.is-near`. */
+  .prop * {
+    animation-play-state: paused;
+  }
+  :global(.is-near) .prop * {
+    animation-play-state: running;
   }
   :global(.is-calm) .prop * {
     animation: none !important;

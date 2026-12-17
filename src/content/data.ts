@@ -4,42 +4,45 @@
 export const site = {
   name: 'João Santos',
   role: 'Senior Product Engineer',
+  /** The hero's supporting lines, in the order they are read; also the base of the page description. */
+  lede: '13 years building products, leading engineering teams and launching my own.',
+  past: 'Previously at Automattic (Tumblr, Day One), Carlsberg and Bynder.',
+  status: 'Open to work · Lisbon / Remote',
   email: 'hello@joaofsantos.com',
-  resume: '/assets/jsantos-cv.pdf',
-  availability: "Available now for senior and staff product roles, permanent or contract. I'm in Lisbon and work remotely, on European hours."
+  resume: '/assets/jsantos-cv.pdf'
 };
+
+/**
+ * The projects on the home page, in the order they are shown: ids of entries in src/content/work/. Each needs a
+ * `blurb`. The order is curated, not chronological; /work/ lists every role by date.
+ */
+export const selectedWork = ['tumblr', 'maio-labs', 'carlsberg-crm', 'day-one-journal', 'offline-rituals'];
+
+/** "A little more about me", near the end of the home page. */
+export const about = [
+  'I live near Lisbon with my family. Becoming a dad is what led me to build Offline Rituals.',
+  "When I'm away from my desk, there's a good chance I'm out on my bike. You may have guessed that already."
+];
+
+/** "Get in touch.": the contact section on the home page and the contact page. */
+export const contact = [
+  "I'm open to Senior and Staff Product Engineer roles, permanent or contract.",
+  'Based in Lisbon, working remotely across European time zones.'
+];
 
 export type SocialKey = 'email' | 'linkedin' | 'github' | 'resume';
 
 export const social: { key: SocialKey; label: string; url: string; external?: boolean }[] = [
   { key: 'email', label: 'Email', url: `mailto:${site.email}` },
   { key: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/jfcsantos', external: true },
-  { key: 'resume', label: 'Resume', url: site.resume, external: true }
+  { key: 'resume', label: 'CV', url: site.resume, external: true }
 ];
 
 export const menuLinks = [
-  { label: 'Work', url: '/#work' },
+  { label: 'Selected work', url: '/#work' },
   { label: 'Work history', url: '/work/' },
-  { label: 'Contact', url: `mailto:${site.email}` }
-];
-
-export const services = [
-  {
-    title: 'Product front ends',
-    body: "React and TypeScript since 2015. I owned Tumblr's signup, onboarding and content discovery, and built the client-side merging in Day One's offline-first, encrypted web app."
-  },
-  {
-    title: 'Across the stack',
-    body: 'APIs on Bun and Elysia.js, PostgreSQL with Drizzle ORM, access control for multi-tenant health data, login and payments, deployed to Cloudflare or AWS.'
-  },
-  {
-    title: 'AI features',
-    body: "I built the harness and 22 tools behind an in-app assistant for clinics, each tool with its own PII check, and made navigation ask the model only as a last resort. At Day One I led the move to AI-assisted development."
-  },
-  {
-    title: 'Technical leadership',
-    body: "Tech Lead for five engineers at Carlsberg, where release time dropped roughly 50%, and Frontend Chapter Lead for five at Bynder. At Carlsberg I also got teams I didn't manage onto one design system."
-  }
+  { label: 'CV', url: site.resume },
+  { label: 'Contact', url: '/#contact' }
 ];
 
 export type Tool = { name: string; body: string; stack: string; url?: string; source?: string; image?: string };

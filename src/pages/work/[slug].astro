@@ -8,11 +8,15 @@ import ScreenshotSlot from '@/components/ScreenshotSlot.astro';
 import SideRail from '@/components/SideRail.astro';
 import TopBand from '@/components/TopBand.astro';
 import Base from '@/layouts/Base.astro';
+import { site } from '@/content/data';
 import { articleSchema, breadcrumbSchema } from '@/lib/seo';
-import { entryName, getWork, hasPage, shot, workPath, yearRange, type WorkEntry } from '@/lib/work';
+import { entryName, getSelectedWork, getWork, hasPage, shot, workPath, yearRange, type WorkEntry } from '@/lib/work';
 
 export const getStaticPaths = (async () => {
-  const pages = (await getWork()).filter(hasPage);
+  // "Next case study" follows the home page's order, then any other case studies newest first.
+  const selected = await getSelectedWork();
+  const rest = (await getWork()).filter((entry) => !selected.some((item) => item.id === entry.id));
+  const pages = [...selected, ...rest].filter(hasPage);
   return pages.map((entry, index) => ({
     params: { slug: entry.id },
     props: { entry, next: pages[(index + 1) % pages.length] }
@@ -30,6 +34,8 @@ const { Content } = await render(entry);
 const name = entryName(entry);
 const path = workPath(entry);
 const when = yearRange(entry, ' to ');
+const title = data.tagline ? `${name}: ${data.tagline.charAt(0).toLowerCase()}${data.tagline.slice(1)}` : `${name} case study`;
+const description = `${data.summary} A case study by ${site.name}, ${site.role}.`;
 const facts = [
   { label: 'Role', value: data.title },
   { label: 'Company', value: data.company },
@@ -40,13 +46,13 @@ const facts = [
 ---
 
 <Base
-  title={`${name} case study`}
-  description={`${data.summary} ${data.title} at ${data.company}, ${when}.${data.stack ? ` Stack: ${data.stack}.` : ''}`}
+  title={title}
+  description={description}
   path={path}
   type="article"
   draft={data.draft}
   jsonLd={[
-    articleSchema({ title: `${name} case study`, description: data.summary, path }),
+    articleSchema({ title, description: data.summary, path }),
     breadcrumbSchema([
       { name: 'Home', path: '/' },
       { name: 'Work history', path: '/work/' },
@@ -61,6 +67,7 @@ const facts = [
         <SideRail />
         <Crumbs trail={[{ label: 'Home', url: '/' }, { label: 'Work history', url: '/work/' }, { label: name }]} />
         <h1>{name}</h1>
+        {data.tagline ? <p class="page-head__tagline">{data.tagline}</p> : null}
         <p class="page-head__summary">{data.summary}</p>
         <dl class="facts">
           {
@@ -75,9 +82,13 @@ const facts = [
       </header>
 
       <div class="page-body">
-        <div class="page-shot">
-          <ScreenshotSlot label={`${name} hero`} {...shot(entry)} phone={false} wide />
-        </div>
+        {
+          data.image || data.steps ? (
+            <div class="page-shot">
+              <ScreenshotSlot label={name} {...shot(entry)} phone={false} wide />
+            </div>
+          ) : null
+        }
         <Content />
       </div>
     </article>

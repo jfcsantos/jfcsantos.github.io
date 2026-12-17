@@ -1,9 +1,11 @@
 ---
 import '@/styles/globals.css';
+// The one file every page needs (the Latin subset), fetched with the HTML so text does not reflow when the font arrives.
+import fontUrl from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 
 import JsonLd from '@/components/JsonLd.astro';
 import { site } from '@/content/data';
-import { defaultDescription, personSchema, siteUrl, websiteSchema } from '@/lib/seo';
+import { defaultDescription, personSchema, shareImage, siteUrl, websiteSchema } from '@/lib/seo';
 
 interface Props {
   title?: string;
@@ -17,9 +19,10 @@ interface Props {
 
 const { title, description = defaultDescription, path, type = 'website', draft = false, jsonLd = [] } = Astro.props;
 
-const shareTitle = title ?? `${site.name} · ${site.role}`;
-const documentTitle = title ? `${title} · ${site.name}` : shareTitle;
+const shareTitle = title ?? `${site.name} | ${site.role}`;
+const documentTitle = title ? `${title} | ${site.name}` : shareTitle;
 const canonical = `${siteUrl}${path}`;
+const image = `${siteUrl}${shareImage.path}`;
 ---
 
 <html lang="en">
@@ -27,6 +30,7 @@ const canonical = `${siteUrl}${path}`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#bfe8dc" />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     <title>{documentTitle}</title>
     <meta name="description" content={description} />
     <link rel="author" href={siteUrl} />
@@ -49,9 +53,15 @@ const canonical = `${siteUrl}${path}`;
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:type" content={type} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content={String(shareImage.width)} />
+    <meta property="og:image:height" content={String(shareImage.height)} />
+    <meta property="og:image:alt" content={shareImage.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={shareTitle} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={shareImage.alt} />
   </head>
   <body>
     <slot />

@@ -1,113 +1,1228 @@
 ---
+/**
+ * The home page: one road from the introduction, past the selected work and the way to the full history, to
+ * Get in touch, ridden by a cyclist as you scroll, under a sky that turns from day to night. The road and the 2D
+ * cyclist are drawn by `src/scripts/ride/road.ts`; where WebGL works and motion is allowed, a 3D bike
+ * (`src/scripts/ride/bike3d.ts`) replaces the 2D one. Every word is in the HTML; the ride only decorates it.
+ */
 import Icon from '@/components/Icon.astro';
 import Menu from '@/components/Menu.astro';
-import RoomStack from '@/components/RoomStack.astro';
-import ScreenshotSlot from '@/components/ScreenshotSlot.astro';
-import SideRail from '@/components/SideRail.astro';
-import SocialList from '@/components/SocialList.astro';
-import { services, site } from '@/content/data';
+import MarginNote from '@/components/ride/MarginNote.astro';
+import Scenery from '@/components/ride/Scenery.astro';
+import RouteDiagram from '@/components/RouteDiagram.astro';
+import { about, contact, site, social } from '@/content/data';
 import Base from '@/layouts/Base.astro';
-import { profilePageSchema } from '@/lib/seo';
-import { entryName, getWork, hasPage, shot, workPath, yearRange } from '@/lib/work';
+import { profilePageSchema, selectedWorkSchema } from '@/lib/seo';
+import { entryLabel, entryName, getSelectedWork, imageSize, isPublished, workPath } from '@/lib/work';
 
-const work = await getWork();
-const featured = work.filter((entry) => entry.data.featured);
-const earlier = work.filter((entry) => !entry.data.featured);
+const selected = await getSelectedWork();
+const shotSizes = await Promise.all(selected.map(({ data }) => (data.image ? imageSize(data.image) : undefined)));
+// The last two projects, and everything after them, are ridden after dark.
+const nightFrom = selected.length - 2;
+// The first two projects lead: more room around them.
+const leading = 2;
+// The coda follows the last project, so the road runs down the other side of the page beside it.
+const codaSide = selected.length % 2 === 0 ? 'right' : 'left';
 ---
 
-<Base path="/" type="profile" jsonLd={[profilePageSchema]}>
-  <Menu />
-  <main>
-    <RoomStack>
-      <section class="room room--hero t-sea" aria-labelledby="hero-title">
-        <SideRail full />
-        <a class="site-name" href="/">
-          {site.name}
+<Base path="/" type="profile" jsonLd={[profilePageSchema, selectedWorkSchema(selected)]}>
+  <Menu>
+    <button type="button" class="calm" role="switch" aria-checked="false" data-ride-calm>
+      <span class="calm__track" aria-hidden="true"><span class="calm__thumb"></span></span>
+      <span class="calm__label">
+        Calm mode
+        <small>No moving rider or animations, for reading</small>
+      </span>
+    </button>
+  </Menu>
+  <div class="ride" data-ride>
+    <svg class="road" data-ride-road aria-hidden="true">
+      <defs>
+        <linearGradient id="ride-ink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1">
+          <stop data-ride-stop-a offset="0.5" stop-color="#0b2b3a"></stop>
+          <stop data-ride-stop-b offset="0.6" stop-color="#f2f7f6"></stop>
+        </linearGradient>
+      </defs>
+      <!-- The road: a pale band, survey ticks along its outer edge, and a dashed centre line. -->
+      <path data-ride-band fill="none" stroke="url(#ride-ink)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" opacity="0.06"></path>
+      <path data-ride-ticks fill="none" stroke="url(#ride-ink)" stroke-width="1" stroke-linecap="round" opacity="0.35"></path>
+      <path data-ride-line fill="none" stroke="url(#ride-ink)" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 12"></path>
+    </svg>
+
+    <section class="ride-band hero day" data-ride-hero aria-labelledby="hero-title">
+      <h1 id="hero-title">
+        <a class="ride-name" href="/">{site.name}</a>
+        <span class="hero__role">{site.role}</span>
+      </h1>
+      <p class="hero__lede">{site.lede}</p>
+      <p class="hero__past">{site.past}</p>
+      <p class="hero__status"><span class="hero__dot" aria-hidden="true"></span>{site.status}</p>
+      <p class="hero__links">
+        <a class="more more--down" href="#work">
+          Selected work
+          <Icon name="arrow" size={20} />
         </a>
-        <h1 class="hero__sentence" id="hero-title">
-          Hi, I&apos;m João, a {site.role} who&apos;s spent 13 years shipping whole web products, lately with AI inside them.
-          Scroll for my <a href="#work">work</a>.
-        </h1>
-        <p class="hero__psst">*psst, Links are in the sentence</p>
-      </section>
+        <a class="more" href={site.resume} target="_blank" rel="noreferrer">
+          View CV<span class="sr-only"> (PDF, opens in a new tab)</span>
+          <Icon name="resume" size={20} />
+        </a>
+      </p>
+      <div class="sun" aria-hidden="true"></div>
+      <Scenery at="hero" />
+    </section>
 
-      <section class="room t-paper" aria-labelledby="services-title">
-        <div class="label" id="services-title">
-          What I do
-        </div>
-        <h2 class="statement">I build the interface people use, and the auth, billing and data underneath it.</h2>
-        <div class="services">
-          {
-            services.map((service) => (
-              <div>
-                <h3>{service.title}</h3>
-                <p>{service.body}</p>
-              </div>
-            ))
-          }
-        </div>
-      </section>
-
-      {
-        featured.map((entry, index) => (
+    {
+      selected.map((entry, index) => {
+        const { data } = entry;
+        const name = entryName(entry);
+        const label = entryLabel(entry);
+        const side = index % 2 === 0 ? 'right' : 'left';
+        const { visual } = data;
+        return (
           <section
-            id={index === 0 ? 'work' : undefined}
-            class={`room project t-${entry.data.theme}`}
+            id={entry.id}
+            class:list={[
+              'ride-band',
+              'stop',
+              side,
+              index >= nightFrom ? 'night' : 'day',
+              { dusk: index === nightFrom - 1 },
+              `stop--${visual}`,
+              { 'stop--lead': index < leading }
+            ]}
+            data-ride-stop
             aria-labelledby={`${entry.id}-title`}
           >
-            <div class="room__head">
-              {yearRange(entry, ' to ')} · {entry.data.company}
+            <a class="milestone" href={`#${entry.id}`} data-ride-checkpoint aria-label={`Ride to ${name}`}>
+              <span class="milestone__cap" aria-hidden="true"></span>
+            </a>
+            <Scenery at={entry.id} />
+            <div class="stop__text">
+              {index === 0 ? (
+                <h2 class="selected" id="work">
+                  Selected work
+                </h2>
+              ) : null}
+              {label ? <span class="stop__head">{label}</span> : null}
+              <h3 id={`${entry.id}-title`} tabindex="-1" data-ride-title>
+                {name}
+              </h3>
+              {data.blurb?.map((paragraph) => <p>{paragraph}</p>)}
+              {data.detail ? <p class="stop__detail">{data.detail}</p> : null}
+              {data.highlights ? (
+                <ul class="facts" role="list">
+                  {data.highlights.map((item) => (
+                    <li class:list={{ 'facts__line': !item.value }}>
+                      {item.value ? (
+                        <span class="facts__value">
+                          {item.value.startsWith('~') ? (
+                            <>
+                              <span aria-hidden="true">~</span>
+                              <span class="sr-only">roughly </span>
+                              {item.value.slice(1)}
+                            </>
+                          ) : (
+                            item.value
+                          )}{' '}
+                        </span>
+                      ) : null}
+                      <span class="facts__label">{item.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {data.tags ? (
+                <ul class="tags" role="list" aria-label="Technologies">
+                  {data.tags.map((tag) => (
+                    <li>{tag}</li>
+                  ))}
+                </ul>
+              ) : null}
+              {isPublished(entry) || data.productUrl ? (
+                <div class="stop__links">
+                  {isPublished(entry) ? (
+                    <a class="more" href={workPath(entry)}>
+                      View case study<span class="sr-only">: {name}</span>
+                      <Icon name="arrow" size={18} />
+                    </a>
+                  ) : null}
+                  {data.productUrl ? (
+                    <a class="more" href={data.productUrl} target="_blank" rel="noreferrer">
+                      Visit product<span class="sr-only">: {name}, opens in a new tab</span>
+                      <Icon name="external" size={18} />
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
-            <div class="project__body">
-              <div class="project__text">
-                <h2 id={`${entry.id}-title`}>{entryName(entry)}</h2>
-                <p>{entry.data.blurb}</p>
-                <div class="project__stack">{entry.data.stack}</div>
-                {hasPage(entry) ? (
-                  <a class="more-link" href={workPath(entry)}>
-                    Read more
-                    <Icon name="arrow" />
-                  </a>
-                ) : null}
-              </div>
-              <ScreenshotSlot label={entryName(entry)} {...shot(entry)} bleed={entry.data.bleed} />
+            <div class="stop__visual">
+              {visual === 'diagram' && data.steps ? (
+                <figure class="ride-steps">
+                  <figcaption>{data.steps.title}</figcaption>
+                  <RouteDiagram steps={data.steps} />
+                </figure>
+              ) : (
+                <>
+                  {data.image ? (
+                    <figure class="visual__shot">
+                      {data.productUrl ? (
+                        <div class="visual__bar" aria-hidden="true">
+                          <span class="visual__live"></span>
+                          {new URL(data.productUrl).host}
+                        </div>
+                      ) : null}
+                      <img
+                        src={data.image}
+                        alt={data.imageAlt ?? `${name} screenshot`}
+                        width={shotSizes[index]?.width}
+                        height={shotSizes[index]?.height}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      {data.imageLabel ? <figcaption class="visual__label">{data.imageLabel}</figcaption> : null}
+                    </figure>
+                  ) : null}
+                  <div class="visual__note" data-note={entry.id}>
+                    <MarginNote id={entry.id} />
+                  </div>
+                </>
+              )}
             </div>
           </section>
-        ))
-      }
+        );
+      })
+    }
 
-      <section class="room t-paper" aria-labelledby="earlier-title">
-        <h2 class="label" id="earlier-title">
-          Before that
-        </h2>
-        <div class="rows">
-          {
-            earlier.map((entry) => (
-              <div>
-                <span class="rows__when">{yearRange(entry, ' – ')}</span>
-                <span class="rows__name">{entry.data.company}</span>
-                <span class="rows__line">{entry.data.summary}</span>
-              </div>
-            ))
-          }
-        </div>
-        <p>
-          <a href="/work/">See the full history</a>
-        </p>
+    <div class:list={['ride-band', 'coda', 'night', codaSide]} data-ride-stop>
+      <nav class="coda__nav" aria-label="More about my experience">
+        <a class="coda__link" href="/work/">
+          <span class="coda__title">
+            Full work history
+            <Icon name="arrow" size={20} />
+          </span>
+          <span class="coda__sub">Roles, dates and experience</span>
+        </a>
+        <a class="coda__link coda__link--down" href={site.resume} download>
+          <span class="coda__title">
+            Download CV
+            <Icon name="arrow" size={20} />
+          </span>
+          <span class="coda__sub">PDF</span>
+        </a>
+      </nav>
+      <section class="coda__about" id="about" aria-labelledby="about-title">
+        <h2 id="about-title">A little more about me</h2>
+        {about.map((paragraph) => <p>{paragraph}</p>)}
       </section>
+    </div>
 
-      <section class="room t-sea" id="contact" aria-labelledby="contact-title">
-        <p>{site.availability}</p>
-        <div>
-          <h2 class="hello" id="contact-title">
-            Say hello.
-          </h2>
-          <a class="email-pill" href={`mailto:${site.email}`}>
-            {site.email}
-          </a>
-        </div>
-        <SocialList />
-      </section>
-    </RoomStack>
-  </main>
+    <section class="ride-band ride-hello night" id="contact" data-ride-hello aria-labelledby="hello-title">
+      <svg class="moon" viewBox="0 0 110 110" aria-hidden="true">
+        <path d="M78 8 A50 50 0 1 0 102 72 A40 40 0 1 1 78 8 Z" fill="#f2f7f6"></path>
+      </svg>
+      <h2 id="hello-title">Get in touch.</h2>
+      <div class="hello__copy">
+        {contact.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      <div class="hello__email">
+        <a class="email" href={`mailto:${site.email}`}>{site.email}</a>
+        <button type="button" class="copy" data-copy-email={site.email} hidden>Copy</button>
+        <span class="sr-only" aria-live="polite" data-copy-status></span>
+      </div>
+      <div class="links">
+        {
+          social.map((item) => (
+            <a href={item.url} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined}>
+              <Icon name={item.key} size={20} />
+              {item.label}
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <svg class="finish" data-ride-finish viewBox="0 0 96 56" aria-hidden="true">
+      <path d="M3 56V14" stroke="#f2f7f6" stroke-width="2" stroke-linecap="round"></path>
+      <path d="M3 14L28 21L3 28Z" fill="#ff7f6b"></path>
+      <!-- Mailbox: the letter pops up and the flag rises when the rider arrives. -->
+      <g class="mailbox">
+        <rect x="62" y="34" width="5" height="22" rx="1" fill="#f2f7f6"></rect>
+        <path class="mailbox__letter" d="M50 14 L72 4 L78 16 L56 26 Z" fill="#ffffff" stroke="#0b2b3a" stroke-width="1.2"></path>
+        <path d="M44 38 V28 A10 10 0 0 1 54 18 L76 18 A10 10 0 0 1 86 28 V38 Z" fill="#ff7f6b" stroke="#f2f7f6" stroke-width="1.5"></path>
+        <g class="mailbox__flag">
+          <path d="M86 34 V22" stroke="#f2f7f6" stroke-width="1.6"></path>
+          <path d="M86 22 H95 V27 H86 Z" fill="#f2f7f6"></path>
+        </g>
+      </g>
+    </svg>
+
+    <svg
+      class="rider"
+      data-ride-rider
+      viewBox="0 0 100 84"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <g data-ride-pennant>
+        <path d="M36 37L27 7" stroke-width="2"></path>
+        <path d="M27 7L11 11L28 15Z" fill="#ff7f6b" stroke="none"></path>
+      </g>
+      <circle cx="22" cy="62" r="18"></circle>
+      <circle cx="78" cy="62" r="18"></circle>
+      <g data-ride-spokes="22" stroke-width="1.2" opacity="0.55"><path d="M22 45v34M7.3 53.5l29.4 17M7.3 70.5l29.4-17"></path></g>
+      <g data-ride-spokes="78" stroke-width="1.2" opacity="0.55"><path d="M78 45v34M63.3 53.5l29.4 17M63.3 70.5l29.4-17"></path></g>
+      <path d="M22 62L46 62L40 40L22 62 M40 40L69 38L70 44L46 62 M70 44L78 62 M69 38L67 32L74 31 M34 36L44 36 M40 40L39 36"></path>
+      <path d="M40 33L60 18 M60 18L67 25L73 31"></path>
+      <path data-ride-legs d="M40 33L57 41L53 66 M40 33L51 47L39 58"></path>
+      <circle cx="66" cy="9" r="6.5"></circle>
+    </svg>
+    <canvas class="bike3d" data-ride-bike hidden aria-hidden="true"></canvas>
+  </div>
 </Base>
+
+<script>
+  import { startRide } from '@/scripts/ride/road';
+
+  const root = document.querySelector<HTMLElement>('[data-ride]');
+  if (root) startRide(root);
+
+  // Copy the email address in one click, where the browser allows it; the address itself stays selectable.
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  if (copy && status && navigator.clipboard) {
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copy.dataset.copyEmail!);
+      } catch {
+        // Refused (permissions or an insecure context): the address is still there to select.
+        return;
+      }
+      copy.textContent = 'Copied';
+      status.textContent = 'Email address copied';
+      setTimeout(() => {
+        copy.textContent = 'Copy';
+        status.textContent = '';
+      }, 2000);
+    });
+  }
+</script>
+
+<style>
+  :global(body:has(.ride)) {
+    background: var(--navy);
+  }
+
+  .ride {
+    --g: 120px;
+    --light: #f2f7f6;
+    --light-muted: #dce6e8;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #bfe8dc 0%, #f4faf8 17%, #fff4e8 34%, #ffd9bf 50%, #f6a48e 57.5%, #8e4f6e 64%, #45406c 71%, #14344a 87%, #0b2b3a 100%);
+  }
+  .ride ::selection {
+    background: var(--coral);
+    color: var(--navy);
+  }
+  /* The section's own text colour, so the ring holds 3:1 on every sky; a coral glow keeps it on-brand. */
+  .ride :focus-visible {
+    outline: 3px solid var(--ink, var(--navy));
+    outline-offset: 4px;
+    border-radius: 6px;
+    box-shadow: 0 0 0 7px #ff7f6b66;
+  }
+
+  .road,
+  .rider,
+  .finish,
+  .bike3d {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+  }
+  .road {
+    z-index: 0;
+    overflow: visible;
+  }
+  .rider {
+    z-index: 3;
+    width: 100px;
+    height: 84px;
+    transform-origin: 0 0;
+    color: var(--navy);
+    transition: color 0.8s ease;
+    will-change: transform;
+  }
+  .rider.is-night {
+    color: var(--light);
+  }
+  .bike3d {
+    z-index: 3;
+    will-change: transform;
+  }
+  .ride.has-3d .rider {
+    display: none;
+  }
+  .finish {
+    z-index: 2;
+    width: 96px;
+    height: 56px;
+  }
+  .mailbox__letter {
+    transform: translate(4px, 12px);
+    opacity: 0;
+    transition:
+      transform 0.7s var(--ease),
+      opacity 0.3s ease;
+  }
+  .mailbox__flag {
+    transform-box: view-box;
+    transform-origin: 86px 34px;
+    transform: rotate(90deg);
+    transition: transform 0.6s var(--ease) 0.3s;
+  }
+  .ride.is-arrived .mailbox__letter {
+    transform: none;
+    opacity: 1;
+  }
+  .ride.is-arrived .mailbox__flag {
+    transform: none;
+  }
+  .ride.is-calm .rider,
+  .ride.is-calm .bike3d {
+    display: none;
+  }
+
+  .ride-band {
+    position: relative;
+    z-index: 1;
+    padding: 140px calc(var(--g) + 80px);
+  }
+  .day {
+    --ink: var(--navy);
+    --sub: #46606b;
+    --base: var(--paper);
+    --card: var(--mist);
+    --shadow: 0 24px 48px #0b2b3a1a, 0 2px 6px #0b2b3a12;
+    color: var(--ink);
+  }
+  /* The last day project is ridden into the sunset: quieter text needs to be darker to stay readable on it. */
+  .dusk {
+    --sub: #162f3b;
+  }
+  .night {
+    --ink: var(--light);
+    --sub: var(--light-muted);
+    --base: var(--navy);
+    --card: #174a5f;
+    --shadow: 0 24px 48px #00000059, 0 2px 6px #00000033;
+    color: var(--ink);
+  }
+
+  /* The logo sits in the corner but belongs to the heading, which then names me as well as my role. */
+  .ride-name {
+    position: absolute;
+    top: 30px;
+    left: var(--g);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: normal;
+    letter-spacing: normal;
+    text-decoration: none;
+  }
+  .hero__role {
+    display: block;
+  }
+
+  .hero {
+    min-height: max(560px, calc(100svh - 260px));
+    padding-top: 190px;
+    /* The sun sits in the right margin; the text stops short of it. */
+    padding-right: calc(var(--g) + 190px);
+    padding-left: var(--g);
+  }
+  /* Title, then what I do, then where I've been, then whether I'm free: each step quieter than the one before. */
+  .hero h1 {
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .hero__lede {
+    max-width: 32ch;
+    margin-top: 24px;
+    font-size: clamp(21px, 1.9vw, 27px);
+    line-height: 1.3;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  .hero__past {
+    margin-top: 18px;
+    font-size: 17px;
+    color: var(--sub);
+    text-wrap: pretty;
+  }
+  .hero__status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--sub);
+  }
+  .hero__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--coral);
+    box-shadow: 0 0 0 3px #ff7f6b33;
+  }
+  .hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 32px;
+    margin-top: 28px;
+  }
+  .hero__links .more {
+    font-size: 19px;
+  }
+  .more--down :global(svg) {
+    transform: rotate(90deg);
+  }
+  .more.more--down:hover :global(svg) {
+    transform: rotate(90deg) translateX(4px);
+  }
+  .sun {
+    position: absolute;
+    right: calc(var(--g) + 40px);
+    bottom: 220px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--coral);
+    box-shadow: 0 0 80px 30px #ff7f6b2e;
+  }
+
+  /* A project: text in a little over 40% of the width, one composed picture in the rest. The first two get more room. */
+  .stop {
+    display: grid;
+    grid-template-columns: minmax(0, 4.4fr) minmax(0, 5.6fr);
+    align-items: center;
+    column-gap: clamp(40px, 4vw, 64px);
+    padding-block: 112px;
+  }
+  .stop.left {
+    grid-template-columns: minmax(0, 5.6fr) minmax(0, 4.4fr);
+  }
+  .stop.left .stop__visual {
+    order: -1;
+  }
+  .stop--lead {
+    padding-block: 136px;
+  }
+  .stop__text {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .stop__head {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--sub);
+  }
+  .selected {
+    margin-bottom: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    scroll-margin-top: 120px;
+  }
+  .stop h3 {
+    font-size: clamp(40px, 4.4vw, 64px);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .stop p {
+    max-width: 46ch;
+    font-size: 19px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  /* Scope or maturity, after the claims: quieter than the description it qualifies. */
+  .stop .stop__detail {
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--sub);
+  }
+
+  /* Results to see without reading: a large figure over a plain-words label. */
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 40px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .facts li {
+    display: flex;
+    flex-direction: column;
+  }
+  .facts__value {
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .stop--lead .facts__value {
+    font-size: 52px;
+  }
+  .facts__label {
+    margin-top: 6px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .facts__line {
+    flex-basis: 100%;
+  }
+  .facts__line .facts__label {
+    margin-top: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  /* A line after the figures qualifies them, so it is quieter. */
+  .facts li:not(.facts__line) ~ .facts__line .facts__label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--sub);
+  }
+  /* What it was built with, for the reader scanning for a stack: small and quiet, never links. */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tags li {
+    padding: 3px 10px;
+    border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent);
+    border-radius: 999px;
+    color: var(--sub);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .stop__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+  }
+  .more {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    width: fit-content;
+    min-height: 44px;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .more :global(svg) {
+    transition: transform 0.3s var(--ease);
+  }
+  .more:hover :global(svg) {
+    transform: translateX(4px);
+  }
+
+  /* The picture: a screenshot and the project's drawing, composed in one place. */
+  .stop__visual {
+    position: relative;
+    min-width: 0;
+  }
+  .visual__shot {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .visual__shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* A live product's address over its screenshot. */
+  .visual__bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 14px;
+    border-bottom: 1px solid #0b2b3a14;
+    background: var(--paper);
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .visual__live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--coral);
+  }
+  /* Which part of the project the screenshot shows, when it is not the whole of it. */
+  .visual__label {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--navy);
+    color: var(--paper);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .visual__note {
+    --note-w: 100%;
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  /* Screenshot first: the drawing is an inset over a corner that holds no product detail. */
+  .stop--shot .visual__note {
+    --note-text: 13px;
+    position: absolute;
+    bottom: -40px;
+    width: clamp(180px, 34%, 230px);
+    padding: 16px 18px 12px;
+  }
+  .stop--shot.right .visual__note {
+    right: -36px;
+  }
+  .stop--shot.left .visual__note {
+    left: -36px;
+  }
+  /* Two drawings carry a sentence of labels, so their insets are wider than the rest. */
+  .stop--shot .visual__note[data-note='carlsberg-crm'] {
+    --note-text: 14px;
+    width: clamp(260px, 62%, 340px);
+    padding: 18px 20px 14px;
+  }
+  .stop--shot .visual__note[data-note='offline-rituals'] {
+    --note-text: 13px;
+    width: clamp(220px, 44%, 280px);
+    padding: 18px 18px 14px;
+  }
+  /* Drawing first: it leads, the screenshot sits behind it as context. */
+  .stop--note .stop__visual {
+    display: grid;
+  }
+  .stop--note .stop__visual > * {
+    grid-area: 1 / 1;
+  }
+  .stop--note .visual__shot {
+    width: 66%;
+    justify-self: end;
+    align-self: start;
+  }
+  .stop--note .visual__note {
+    --note-text: 15px;
+    /* Positioned, like the screenshot, so the drawing still paints in front of it. */
+    position: relative;
+    width: 60%;
+    margin-top: 34%;
+    justify-self: start;
+    align-self: end;
+    padding: 28px 28px 22px;
+  }
+
+  /* The routing diagram (`RouteDiagram`): the picture for a project whose interesting part is a decision. */
+  .ride-steps {
+    margin: 0;
+    padding: 36px 40px 34px;
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .ride-steps figcaption {
+    margin-bottom: 18px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  /* Checkpoints: a disc on the road beside each project that turns coral once passed. Each rides the bike there. */
+  .milestone {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.35s var(--ease);
+  }
+  /* Bigger to hit than to see. */
+  .milestone::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+  .milestone__cap {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--ink) 14%, transparent);
+    transition:
+      background-color 0.5s var(--ease),
+      box-shadow 0.35s var(--ease);
+  }
+  .milestone::after {
+    content: 'Ride here';
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--base);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, 4px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.3s var(--ease);
+    pointer-events: none;
+  }
+  .milestone:hover,
+  .milestone:focus-visible {
+    transform: translateY(-3px);
+  }
+  .milestone:hover .milestone__cap,
+  .milestone:focus-visible .milestone__cap {
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  .milestone:hover::after,
+  .milestone:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .stop.right .milestone {
+    left: calc(100% - var(--g) - 20px);
+  }
+  .stop.left .milestone {
+    left: calc(var(--g) - 20px);
+  }
+  .stop.is-passed .milestone__cap {
+    background: var(--coral);
+  }
+
+  /* After the selected work, kept quiet: two ways to the rest of my experience, and a little about me. */
+  .coda {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: center;
+    align-items: start;
+    column-gap: clamp(48px, 6vw, 96px);
+    min-height: 460px;
+  }
+  .coda__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .coda__about h2 {
+    font-size: 28px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .coda__about p {
+    max-width: 46ch;
+    margin-top: 12px;
+    font-size: 17px;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .coda__link {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-decoration: none;
+  }
+  .coda__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .coda__sub {
+    font-size: 15px;
+    color: var(--sub);
+  }
+  .coda__title :global(svg) {
+    transition: transform 0.3s var(--ease);
+  }
+  .coda__link:hover .coda__title :global(svg) {
+    transform: translateX(4px);
+  }
+  .coda__link--down .coda__title :global(svg) {
+    transform: rotate(90deg);
+  }
+  .coda__link--down:hover .coda__title :global(svg) {
+    transform: rotate(90deg) translateX(4px);
+  }
+
+  .calm {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: fit-content;
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    color: var(--paper);
+    font: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+  .calm:disabled {
+    cursor: default;
+  }
+  .calm small {
+    display: block;
+    color: var(--sea);
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .calm__track {
+    position: relative;
+    flex: none;
+    width: 46px;
+    height: 26px;
+    border-radius: 13px;
+    background: #ffffff33;
+    transition: background-color 0.3s ease;
+  }
+  .calm__thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--paper);
+    transition: transform 0.3s var(--ease);
+  }
+  .calm[aria-checked='true'] .calm__track {
+    background: var(--coral);
+  }
+  .calm[aria-checked='true'] .calm__thumb {
+    transform: translateX(20px);
+  }
+
+  .ride.is-live .stop__text,
+  .ride.is-live .stop__visual {
+    transition:
+      opacity 0.9s var(--ease),
+      transform 0.9s var(--ease);
+  }
+  .ride.is-live .stop:not(.is-reached) .stop__text,
+  .ride.is-live .stop:not(.is-reached) .stop__visual {
+    opacity: 0.7;
+    transform: translateY(16px);
+  }
+  .ride.is-calm .stop__text,
+  .ride.is-calm .stop__visual,
+  .ride.is-calm .milestone__cap,
+  .ride.is-calm .mailbox * {
+    transition: none;
+  }
+
+  .ride-hello {
+    padding-top: 130px;
+    padding-bottom: 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .hello__email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .copy {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1.5px solid currentColor;
+    border-radius: 22px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .copy:hover {
+    background: #ffffff14;
+  }
+  .hello__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 620px;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .hello__copy p {
+    text-wrap: balance;
+  }
+  .ride-hello h2 {
+    font-size: clamp(56px, 9.5vw, 136px);
+    line-height: 0.96;
+    letter-spacing: -0.035em;
+  }
+  .email {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 56px;
+    padding: 0 28px;
+    border-radius: 28px;
+    background: var(--coral);
+    color: var(--navy);
+    font-size: 20px;
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: transform 0.3s var(--ease);
+  }
+  .email:hover {
+    transform: translateY(-2px);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    padding-top: 12px;
+  }
+  .links a {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .moon {
+    position: absolute;
+    right: calc(var(--g) + 100px);
+    top: 80px;
+    width: 110px;
+    height: 110px;
+  }
+  .ride :global(.star) {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--light);
+  }
+
+  @media (max-width: 1239px) {
+    /* Above the heading, which can reach the right margin at this width. */
+    .moon {
+      top: 20px;
+      width: 90px;
+      height: 90px;
+    }
+  }
+  /* One column: the words first, then the picture, wide enough to read. */
+  @media (max-width: 1099px) {
+    .stop,
+    .stop.left {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 48px;
+    }
+    .stop.left .stop__visual {
+      order: 0;
+    }
+    .stop__visual {
+      max-width: 640px;
+    }
+    .stop p {
+      max-width: 60ch;
+    }
+    .coda {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 56px;
+      min-height: 0;
+    }
+  }
+  @media (max-width: 759px) {
+    /*
+     * The road hugs the page edge (`--g`, set by the script), so the words get the rest: a narrow margin on the side
+     * away from it and room for the rider on the side beside it. `--lane` is that second margin.
+     */
+    .ride {
+      --edge: 26px;
+      --lane: calc(var(--g) + 26px);
+    }
+    .ride-band {
+      padding: 96px var(--edge);
+    }
+    .stop.right,
+    .coda.right {
+      padding-inline: var(--edge) var(--lane);
+    }
+    .stop.left,
+    .coda.left {
+      padding-inline: var(--lane) var(--edge);
+    }
+    .hero {
+      padding-top: 150px;
+      padding-inline: var(--edge);
+      min-height: max(560px, calc(100svh - 80px));
+    }
+    .ride-name {
+      left: var(--edge);
+    }
+    /* 40px, but never wide enough to push "Senior Product" off its line on the smallest phones. */
+    .hero h1 {
+      font-size: min(40px, 11.8vw);
+    }
+    .hero__lede {
+      font-size: 20px;
+    }
+    .hero__links {
+      flex-wrap: nowrap;
+      gap: 0 24px;
+    }
+    .hero__links .more {
+      font-size: 17px;
+    }
+    .sun {
+      top: 88px;
+      right: var(--g);
+      bottom: auto;
+      width: 52px;
+      height: 52px;
+      box-shadow: 0 0 40px 14px #ff7f6b2e;
+    }
+    .stop,
+    .stop--lead {
+      row-gap: 32px;
+      padding-block: 80px;
+    }
+    .stop h3 {
+      font-size: 40px;
+    }
+    .coda__title {
+      font-size: 21px;
+    }
+    .facts {
+      gap: 14px 32px;
+    }
+    .facts__value,
+    .stop--lead .facts__value {
+      font-size: 38px;
+    }
+    /* Under the screenshot, overlapping it a little, rather than covering it. */
+    .stop--shot .visual__note,
+    .stop--shot.right .visual__note,
+    .stop--shot.left .visual__note {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      left: auto;
+      width: 180px;
+      margin: -16px 12px 0 auto;
+    }
+    .stop--shot .visual__note[data-note='carlsberg-crm'] {
+      --note-text: 13px;
+      width: 100%;
+      margin: -16px 0 0;
+      padding: 16px 14px 12px;
+    }
+    .stop--shot .visual__note[data-note='offline-rituals'] {
+      width: min(100%, 250px);
+    }
+    /* One composition: the drawing leads and the screenshot sits behind it, so the pair is not two tall blocks. */
+    .stop--note .visual__shot {
+      width: 80%;
+    }
+    .stop--note .visual__note {
+      --note-text: 14px;
+      width: 88%;
+      margin-top: 36%;
+      padding: 18px 18px 14px;
+    }
+    .hello__copy {
+      font-size: 17px;
+    }
+    .stop p {
+      font-size: 17px;
+    }
+    .stop .stop__detail {
+      font-size: 15px;
+    }
+    .milestone {
+      width: 32px;
+      height: 32px;
+      margin-top: -16px;
+    }
+    .stop.right .milestone {
+      left: calc(100% - var(--g) - 16px);
+    }
+    .stop.left .milestone {
+      left: calc(var(--g) - 16px);
+    }
+    .ride-steps {
+      padding: 22px 20px 20px;
+    }
+    .email {
+      padding: 0 22px;
+      font-size: 17px;
+    }
+    .moon {
+      width: 72px;
+      height: 72px;
+      top: 48px;
+      right: calc(var(--g) + 30px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ride *,
+    .ride *::before,
+    .ride *::after {
+      transition: none !important;
+    }
+    .ride.is-live .stop:not(.is-reached) .stop__text,
+    .ride.is-live .stop:not(.is-reached) .stop__visual {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

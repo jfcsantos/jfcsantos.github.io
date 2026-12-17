@@ -1,9 +1,12 @@
 import { site, social } from '@/content/data';
+import { entryName, isPublished, workPath, type WorkEntry } from '@/lib/work';
 
 export const siteUrl = 'https://joaofsantos.com';
 
-export const defaultDescription =
-  'João Santos is a Senior Product Engineer in Lisbon who ships whole web products in React and TypeScript, lately with AI inside them. Formerly at Automattic (Tumblr, Day One), Carlsberg Group and Bynder. Available now for remote roles on European hours.';
+export const defaultDescription = `Senior Product Engineer based in Lisbon. ${site.lede} ${site.past}`;
+
+/** 1200 × 630, for link previews. */
+export const shareImage = { path: '/og.png', width: 1200, height: 630, alt: `${site.name}, ${site.role}` };
 
 const sameAs = social.filter((item) => item.key === 'linkedin' || item.key === 'github').map((item) => item.url);
 
@@ -26,7 +29,12 @@ export const person = {
   ],
   knowsAbout: [
     'Product engineering',
-    'Growth engineering',
+    'Product development',
+    'Product experimentation',
+    'Web application architecture',
+    'Technical leadership',
+    'AI-powered applications',
+    'Frontend performance',
     'Signup and onboarding flows',
     'Subscription products',
     'React',
@@ -37,7 +45,6 @@ export const person = {
     'Bun',
     'PostgreSQL',
     'GraphQL',
-    'Model API integration',
     'AI agents and tool use',
     'Role-based access control',
     'Progressive web apps',
@@ -47,9 +54,7 @@ export const person = {
     'A/B testing',
     'AWS',
     'Cloudflare',
-    'Terraform',
-    'Front-end architecture',
-    'System design'
+    'Terraform'
   ],
   sameAs
 };
@@ -79,6 +84,22 @@ export const websiteSchema = {
   inLanguage: 'en',
   author: { '@id': `${siteUrl}/#person` }
 };
+
+/** The home page's selected work, in its order, linking to each case study. */
+export function selectedWorkSchema(entries: WorkEntry[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    '@id': `${siteUrl}/#work`,
+    name: 'Selected work',
+    itemListElement: entries.map((entry, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: entryName(entry),
+      url: isPublished(entry) ? `${siteUrl}${workPath(entry)}` : `${siteUrl}/#${entry.id}`
+    }))
+  };
+}
 
 export function breadcrumbSchema(trail: { name: string; path: string }[]) {
   return {

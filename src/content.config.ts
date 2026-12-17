@@ -21,7 +21,8 @@ const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM');
 const percent = z.number().min(0).max(100);
 
 // One entry per role or project. Every entry is a row on /work/; an entry with body text also gets
-// its own page at /work/<id>/. `featured` entries get a full room on the home page.
+// its own page at /work/<id>/. The entries shown on the home page, and their order, are `selectedWork` in
+// src/content/data.ts.
 const work = defineCollection({
   loader: glob({ base: './src/content/work', pattern: '*.mdx' }),
   schema: z
@@ -34,18 +35,43 @@ const work = defineCollection({
       end: month.optional(),
       categories: z.array(z.string()),
       introHtml: z.string(),
-      /** One line: the "Before that" row on the home page and the header of the entry's own page. */
+      /** One line: the header of the entry's own page, its search description and the "Next case study" band. */
       summary: z.string(),
-      /** Headline for the home room and the entry's page. Defaults to `company`. */
+      /** Headline on the home page and the entry's page. Defaults to `company`. */
       name: z.string().optional(),
-      blurb: z.string().optional(),
+      /** The small line above the headline on the home page. Defaults to `company`; hidden when it repeats the headline. */
+      label: z.string().optional(),
+      /** A short subtitle for the entry's page, used in its title: "Knowing when to use AI". */
+      tagline: z.string().optional(),
+      /** The home-page description: one string per paragraph, kept short; results go in `highlights`. */
+      blurb: z.array(z.string()).optional(),
+      /** One quieter line after the description, for scope or maturity: "The platform reached client testing." */
+      detail: z.string().optional(),
+      /** A live product to visit, linked from the home page. */
+      productUrl: z.url().optional(),
+      /**
+       * Results to see without reading, under the home-page description: a `value` ("~5%") shown large with its
+       * `label` ("more daily active users"), or a `label` alone as a quieter line. "~" is read out as "roughly".
+       */
+      highlights: z.array(z.object({ value: z.string().optional(), label: z.string() })).optional(),
+      /** Three or four technologies or techniques, shown as small labels under the home-page description. */
+      tags: z.array(z.string()).max(4).optional(),
+      /** A short label over the home-page screenshot when it shows one part of the project: "Login-wall experiment". */
+      imageLabel: z.string().optional(),
+      /**
+       * How the home page composes the picture: `shot`, the screenshot leads with the project's drawing as an inset;
+       * `note`, the drawing leads with the screenshot (if any) behind it as context; `diagram`, `steps` alone.
+       */
+      visual: z.enum(['shot', 'note', 'diagram']).default('shot'),
       stack: z.string().optional(),
       team: z.string().optional(),
       theme: z.enum(['navy', 'coral', 'blue']).default('navy'),
       /** Path under /public, e.g. '/images/day-one.webp'. Leave out to show the placeholder frame. */
       image: z.string().optional(),
+      /** What `image` shows, for screen readers and search. */
+      imageAlt: z.string().optional(),
       mobileImage: z.string().optional(),
-      /** Show a phone over the frame's corner on the home page. Turn off when there is no mobile capture. */
+      /** Show a phone over the frame's corner. Turn off when there is no mobile capture. */
       phone: z.boolean().default(true),
       /**
        * The outline drawn around `image`: a browser window or a tablet, each with `mobileImage` in a phone over
@@ -55,8 +81,6 @@ const work = defineCollection({
       beforeImage: z.string().optional(),
       /** Which part of `image` stays in view when the frame crops it. */
       focus: z.enum(['top', 'center']).default('top'),
-      /** Home page only: the frame moves to the right of its room and runs off the edge. */
-      bleed: z.boolean().default(false),
       /** One coral outline on a picture, around the part I built. `place` says where its label goes. */
       mark: z
         .object({
@@ -69,20 +93,30 @@ const work = defineCollection({
           height: percent
         })
         .optional(),
-      /** A diagram drawn in place of the picture: things tried in order, the last one in coral. */
+      /**
+       * A routing diagram drawn in place of the picture: one `request` tried against each stage in order. The first
+       * stage that `hit`s resolves it, so every stage before it must `miss` and every stage after it is `skipped`.
+       */
       steps: z
         .object({
           title: z.string(),
-          items: z.array(z.string()).min(2),
-          note: z.string().optional()
+          request: z.string(),
+          items: z
+            .array(z.object({ label: z.string(), outcome: z.enum(['miss', 'hit', 'skipped']), result: z.string() }))
+            .min(2),
+          /** A short, bold line under the diagram. */
+          caption: z.string().optional()
         })
+        .refine(
+          ({ items }) => {
+            const hit = items.findIndex((item) => item.outcome === 'hit');
+            return hit >= 0 && items.every((item, index) => item.outcome === (index < hit ? 'miss' : index === hit ? 'hit' : 'skipped'));
+          },
+          { message: 'Stages before the first hit must miss, the hit must be unique and later stages skipped' }
+        )
         .optional(),
-      featured: z.boolean().default(false),
       /** Draft pages are built but hidden from search engines and the sitemap. */
       draft: z.boolean().default(false)
-    })
-    .refine((entry) => !entry.featured || (entry.blurb && entry.stack), {
-      message: 'Featured entries need a blurb and a stack for their home-page room'
     })
     .refine((entry) => !entry.mark || entry[entry.mark.on], {
       message: 'A mark needs the picture named in its `on`'

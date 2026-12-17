@@ -5,77 +5,100 @@ start: "2026-04"
 end: "2026-08"
 categories:
   - "React 19"
-  - "TanStack Router"
-  - "Bun"
-  - "Elysia.js"
-  - "Drizzle ORM"
-  - "PostgreSQL 16"
-  - "Model APIs"
+  - "Bun and Elysia.js"
+  - "PostgreSQL"
   - "AI agents and tools"
-  - "Role-based access control"
-  - "AWS ECS Fargate"
-  - "Terraform"
-introHtml: "<p>Principal contributor to a multi-tenant healthcare SaaS platform for clinics, covering client management, scheduling, session tracking, treatment plans and invoicing. I designed its role-based access control and built the agent harness and tools behind its in-app AI assistant: 22 tools, each with a PII check, plus text and voice navigation across 67 screens. The assistant shipped as an MVP into client testing.</p><p>Frontend-led full-stack work in React 19, Vite, TanStack Router and Query and Tailwind 4, on an Elysia.js and Bun backend with Drizzle ORM and PostgreSQL 16. Deployed under a split residency model: client data and the inference layer on the client's own servers, the delivery environment on AWS ECS Fargate with Terraform. Retrieval came from an internal platform's RAG pipeline, built by colleagues; I connected the assistant to it.</p>"
-summary: "A multi-tenant healthcare platform for clinics, where I designed the access control and built the 22 tools behind its in-app AI assistant, an MVP that reached client testing."
+  - "AWS and Terraform"
+introHtml: "<p>Contract, frontend-led full-stack work on a multi-tenant healthcare platform for clinics, covering client management, scheduling, session tracking, treatment plans and invoicing. The in-app AI assistant reached client testing as an MVP.</p><ul><li>Designed the platform's role-based access control, enforced on both the API routes and the UI.</li><li>Built the assistant's agent harness and 22 tools, each with its own PII check. Client data and the inference layer ran on the client's own servers.</li><li>Replaced embedding-based screen navigation with a deterministic resolver that calls the language model only when an exact path, a cache and keyword matching all miss. It covered 67 screens in English and Portuguese, by text or voice.</li><li>Connected the assistant to the retrieval pipeline my colleagues built.</li></ul>"
+summary: "A multi-tenant healthcare platform for clinics. I designed its access control and built the tools behind its AI assistant, which finds screens predictably and calls the language model only when it has to."
 name: "AI assistant for clinics"
-blurb: "I was principal contributor to a multi-tenant healthcare platform for clinics. I designed its access control and built the tools behind its AI assistant, and swapped the embedding search in my first design for navigation that asks the model last, so clinic staff get predictable results. It reached client testing as an MVP."
+tagline: "Knowing when to use AI"
+blurb:
+  - "I designed the platform's access controls and built 22 tools for an AI assistant, each with a check for personal data."
+  - "I replaced embedding-based navigation with a more predictable routing system that only calls the language model when simpler methods fail."
+detail: "The assistant could navigate 67 screens in English and Portuguese, by text or voice. The platform reached client testing."
+tags:
+  - "React"
+  - "Bun"
+  - "PostgreSQL"
+  - "AI agents"
+visual: "diagram"
 stack: "React 19, Bun, Elysia.js, Drizzle ORM, PostgreSQL 16, model APIs"
-team: "Maio Labs product team, where I was principal contributor"
+team: "Maio Labs product team, as a contract engineer"
 theme: "blue"
 steps:
   title: "How the assistant finds a screen"
+  request: "Open today's appointments"
   items:
-    - "Exact path"
-    - "Cache"
-    - "Keyword match"
-    - "Model, last"
-  note: "Each step answers only when the one before it can't. 67 screens, in English and Portuguese, by text or voice."
-featured: true
+    - label: "Exact path"
+      outcome: "miss"
+      result: "No match"
+    - label: "Cache"
+      outcome: "hit"
+      result: "Match"
+    - label: "Keyword match"
+      outcome: "skipped"
+      result: "Skipped"
+    - label: "Language model"
+      outcome: "skipped"
+      result: "Skipped"
+  caption: "Found in cache. No model call needed."
 draft: true
 ---
 
 import Metrics from '@/components/Metrics.astro';
 import Section from '@/components/Section.astro';
 
-<Section title="The problem">
+<Section title="One system for many clinics">
 
-Clinics needed one system for client management, scheduling, session tracking, treatment plans and invoicing, shared by many organizations. Staff also wanted an assistant that could answer questions about their clients and take them to the right screen, by text or voice, in English and Portuguese.
-
-</Section>
-
-<Section title="Constraints">
-
-Every record was health data belonging to one clinic, so access rules had to be right from the first screen. Client data and the inference layer had to run on the client's own servers. And retrieval came from an internal platform that colleagues built, so the assistant worked through it.
+Clinics needed one place for client management, scheduling, session tracking, treatment plans and invoicing, with many organisations sharing the same platform. Staff also wanted an assistant that could answer questions about their clients and take them to the right screen, by text or voice, in English and Portuguese.
 
 </Section>
 
-<Section title="What I did">
+<Section title="Health data, on the client's own servers">
 
-- Designed the role-based access control: one permission vocabulary of resource, action and an optional scope (own, clinical or financial, for example), five role presets per organization, checks on both API routes and the UI, and audit tests that fail when code uses a permission that doesn't exist.
-- Built the assistant's agent harness and 22 tools (21 read-only, 1 for navigation), each with a PII check: admins and managers see every client's personal details, everyone else only their own clients'. Personal data went only to local inference.
-- Replaced the embedding search in my first design with a deterministic resolver: exact path, then cache, then keyword match over 67 screens, with the model as the last step.
+Every record was health data belonging to one clinic, so the access rules had to be right from the first screen. Client data and the inference layer had to run on the client's own servers. Retrieval came from an internal platform that colleagues built, so the assistant worked through it.
 
 </Section>
 
-<Section title="Hardest problem">
+<Section title="Access control">
 
-Choosing how the assistant finds a screen. My first design used embedding search, but clinic staff needed predictable answers, so the resolver tries an exact path, a cache and keyword matching across 67 screens, and asks the model only when all three miss.
+I designed the platform's role-based access control:
+
+- One permission vocabulary: a resource, an action and an optional scope, such as own, clinical or financial.
+- Five role presets per organisation.
+- Checks on both the API routes and the UI.
+- Audit tests that fail when code uses a permission that doesn't exist.
 
 </Section>
 
-<Section title="Outcome">
+<Section title="The assistant's tools">
+
+I built the assistant's agent harness and its 22 tools: 21 read-only and one for navigation. Each tool has its own PII check. Admins and managers see every client's personal details, everyone else only their own clients'. Personal data went only to local inference.
+
+</Section>
+
+<Section title="Why I replaced embedding search">
+
+My first design used embedding search to work out which screen someone meant. Clinic staff needed predictable answers, so I replaced it with a deterministic resolver. It tries an exact path, then a cache, then keyword matching across the 67 screens, and asks the model only when all three miss.
+
+</Section>
+
+<Section title="Where it ended up">
+
+The assistant reached client testing as an MVP.
 
 <Metrics
   items={[
     { metric: "22", label: "assistant tools, each with its own PII check" },
     { metric: "67", label: "screens reachable by text or voice" },
-    { metric: "5", label: "role presets per organization" }
+    { metric: "5", label: "role presets per organisation" }
   ]}
 />
 
 </Section>
 
-<Section title="What I'd do differently">
+<Section title="Gaps I'd close">
 
 Give the assistant its own permission instead of borrowing the clinical-edit one, filter navigation by permission, and add a rate limit. I documented all three gaps myself.
 

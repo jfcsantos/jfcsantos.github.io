@@ -1,20 +1,22 @@
 /**
- * The road on /ride/: one SVG path laid out from the sections' real positions, and a cyclist who rides it as the
+ * The road on the home page: one SVG path laid out from the sections' real positions, and a cyclist who rides it as the
  * page scrolls. The 2D cyclist is the baseline; where WebGL works and motion is allowed, `bike3d.ts` takes over.
  */
 import type { Bike } from './bike3d';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/** Sky colours, each pinned to a point inside a section so night always falls on the last two stops. */
+/** Sky colours, each pinned to a point inside a section so night falls on the last two projects and what follows. */
 const sky = (nightFrom: number): [colour: string, section: number, within: number][] => [
   ['#bfe8dc', 0, 0],
   ['#f4faf8', 1, 0.34],
   ['#fff4e8', Math.max(1, nightFrom - 2), 0.67],
   ['#ffd9bf', Math.max(1, nightFrom - 1), 0.94],
-  ['#f6a48e', nightFrom, 0.53],
-  ['#8e4f6e', nightFrom + 1, 0.04],
-  ['#45406c', nightFrom + 1, 0.59],
+  // Navy text needs the light sky and white text the dark one, with nothing in between: the sky changes
+  // over the foot of the last day project and the head of the first night one, where there is no text.
+  ['#f6a48e', nightFrom, 0.8],
+  ['#8e4f6e', nightFrom + 1, 0.09],
+  ['#45406c', nightFrom + 1, 0.72],
   ['#14344a', nightFrom + 2, 0.85],
   ['#0b2b3a', nightFrom + 3, 1]
 ];
@@ -48,8 +50,6 @@ export function startRide(root: HTMLElement) {
   const rider = q<SVGSVGElement>('[data-ride-rider]');
   const pennant = q<SVGGElement>('[data-ride-pennant]');
   const legs = q<SVGPathElement>('[data-ride-legs]');
-  const psst = q<HTMLAnchorElement>('[data-ride-psst]');
-  const [hintLine, hintHead] = root.querySelectorAll<SVGPathElement>('[data-ride-hint] path');
   const calmSwitch = document.querySelector<HTMLButtonElement>('[data-ride-calm]');
   const spokes = [...root.querySelectorAll<SVGGElement>('[data-ride-spokes]')];
   const finish = q<SVGSVGElement>('[data-ride-finish]');
@@ -98,7 +98,8 @@ export function startRide(root: HTMLElement) {
     const H = root.offsetHeight;
     const vh = innerHeight;
     const mobile = W < 760;
-    const g = mobile ? 44 : Math.round(Math.min(120, Math.max(56, W * 0.083)));
+    // On a phone the road hugs the edge, so the words keep as much of the width as the rider allows.
+    const g = mobile ? 36 : Math.round(Math.min(120, Math.max(56, W * 0.083)));
     root.style.setProperty('--g', `${g}px`);
     const R = mobile ? 44 : 120;
     const K = R * 0.5523;
@@ -107,7 +108,11 @@ export function startRide(root: HTMLElement) {
     const n = stops.length;
     const ys = [hero, ...stops].map((band) => band.offsetTop + band.offsetHeight);
     const sections = [hero, ...stops, hello];
-    const xEnd = Math.round(W * (mobile ? 0.72 : 0.68));
+    // The road stops short of the far side, where the mailbox stands: on the right if the last crossing runs
+    // rightwards, on the left if it runs leftwards.
+    const endsLeft = (n - 1) % 2 === 0;
+    const endShare = mobile ? 0.72 : 0.68;
+    const xEnd = Math.round(W * (endsLeft ? 1 - endShare : endShare));
 
     const lengthOf = (d: string) => {
       measure.setAttribute('d', d);
@@ -133,7 +138,7 @@ export function startRide(root: HTMLElement) {
       d += right
         ? ` C ${RT} ${y2 - R + K} ${RT - R + K} ${y2} ${RT - R} ${y2}`
         : ` C ${L} ${y2 - R + K} ${L + R - K} ${y2} ${L + R} ${y2}`;
-      d += ` H ${right ? L + R : k === n - 1 ? xEnd : RT - R}`;
+      d += ` H ${k === n - 1 ? xEnd : right ? L + R : RT - R}`;
     }
     const total = lengthOf(d);
     road.setAttribute('width', String(W));
@@ -162,25 +167,6 @@ export function startRide(root: HTMLElement) {
     }
     ticks.setAttribute('d', tickPath);
 
-    // The *psst note's arrow: from the note to the link in the sentence, drawn on hover or focus.
-    const link = hero.querySelector('h1 a');
-    if (link) {
-      const box = hero.getBoundingClientRect();
-      const from = psst.getBoundingClientRect();
-      const to = link.getBoundingClientRect();
-      const sx = from.left - box.left - 8;
-      const sy = from.top - box.top + from.height / 2;
-      const ex = to.left - box.left + to.width / 2;
-      const ey = to.bottom - box.top + 14;
-      const cx = ex + 10;
-      const cy = ey + 70;
-      hintLine.setAttribute('d', `M${sx} ${sy} C${sx - 90} ${sy} ${cx} ${cy} ${ex} ${ey}`);
-      const ux = (ex - cx) / Math.hypot(ex - cx, ey - cy);
-      const uy = (ey - cy) / Math.hypot(ex - cx, ey - cy);
-      const wing = (angle: number) => `${ex - 9 * (ux * Math.cos(angle) - uy * Math.sin(angle))} ${ey - 9 * (ux * Math.sin(angle) + uy * Math.cos(angle))}`;
-      hintHead.setAttribute('d', `M${wing(0.5)} L${ex} ${ey} L${wing(-0.5)}`);
-    }
-
     // The road fades from navy to off-white around the last daytime milestone, where the sky turns.
     const switchY = (ys[nightFrom - 1] + ys[nightFrom]) / 2;
     root.querySelectorAll('linearGradient').forEach((gradient) => gradient.setAttribute('y2', String(H)));
@@ -192,7 +178,10 @@ export function startRide(root: HTMLElement) {
       .map(([colour, i, f]) => `${colour} ${((at(i, f) / H) * 100).toFixed(2)}%`)
       .join(', ')})`;
 
-    finish.style.transform = `translate(${xEnd - 3}px, ${ys[n] - 56}px)`;
+    // The flagpole marks the end of the road and the mailbox stands just past it, mirrored when he rides leftwards.
+    finish.style.transform = endsLeft
+      ? `translate(${xEnd - 93}px, ${ys[n] - 56}px) scaleX(-1)`
+      : `translate(${xEnd - 3}px, ${ys[n] - 56}px)`;
 
     // Scroll anchor (60% down the viewport) to distance along the road. The side roads follow the anchor; each
     // switchback is ridden while the anchor crosses a band edge, so the rider never jumps across the page.
@@ -431,7 +420,7 @@ export function startRide(root: HTMLElement) {
   });
   applyCalm();
 
-  // Year checkpoints ride the bike to their stop: scroll so the rider reaches the post, then focus the heading.
+  // Checkpoints ride the bike to their project: scroll so the rider reaches the disc, then focus the heading.
   root.querySelectorAll<HTMLAnchorElement>('[data-ride-checkpoint]').forEach((checkpoint, i) => {
     checkpoint.addEventListener('click', (event) => {
       if (!geo) return;
@@ -442,7 +431,7 @@ export function startRide(root: HTMLElement) {
       const focus = () => {
         if (done) return;
         done = true;
-        stops[i].querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+        stops[i].querySelector<HTMLElement>('[data-ride-title]')?.focus({ preventScroll: true });
       };
       if (still()) focus();
       else {
@@ -466,6 +455,13 @@ export function startRide(root: HTMLElement) {
     });
     (i % 2 === 0 ? stops[stops.length - 1] : hello).appendChild(star);
   });
+
+  // Looping scenery (balloon, kite, flame, beam) runs only in sections that are on or near the screen.
+  const near = new IntersectionObserver(
+    (entries) => entries.forEach((entry) => entry.target.classList.toggle('is-near', entry.isIntersecting)),
+    { rootMargin: '300px 0px' }
+  );
+  [hero, ...stops, hello].forEach((section) => near.observe(section));
 
   addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', relayout);

@@ -1,5 +1,5 @@
 /**
- * The 3D gravel bike and rider on /ride/ (`public/models/rider.glb`), drawn into one small transparent canvas that
+ * The 3D gravel bike and rider on the home page (`public/models/rider.glb`), drawn into one small transparent canvas that
  * `road.ts` keeps on the road. The camera never moves: the road is the page's own SVG, and this canvas is only the
  * rider. At load the model is grounded and centred between its hubs; each frame the wheels spin at their real
  * radius, the cranks turn, and the legs are re-posed to follow the pedals. A frame is drawn only when `road.ts`

@@ -5,17 +5,22 @@ history and case studies in `src/content/work/*.mdx`; the rest is noted below wi
 
 ## Must fix before merging to `master`
 
-The home page cannot be hidden from search engines. It no longer shows any placeholder text, only placeholder
-screenshot frames, but its wording has not been confirmed with you.
+The home page cannot be hidden from search engines. Its introduction, project copy, "A little more about me" and
+"Get in touch." are your approved wording (`src/pages/index.astro`, the `blurb` and `highlights` of each entry in
+`selectedWork`, and `about` and `contact` in `src/content/data.ts`).
 
-- [ ] Check the wording:
-  - [ ] Hero sentence and the "Software Engineer" label (`src/pages/index.astro`, `site.role`)
-  - [ ] "What I do": the headline and the four areas (`services`)
-  - [ ] The six project blurbs (`blurb` in each featured entry in `src/content/work/`)
-  - [ ] The one-line descriptions under "Before that" (`summary` in each entry that is not `featured`)
-- [ ] Confirm the LinkedIn and GitHub URLs in `social` (copied from the old site)
-- [ ] Confirm `public/assets/jsantos-cv.pdf` is the current resume
-- [ ] Add the missing project screenshots (see Images), so the home page does not launch with empty frames
+- [ ] Confirm the LinkedIn URL in `social` (copied from the old site)
+- [ ] Confirm `public/assets/jsantos-cv.pdf` is the current CV and says the same as the site. The site no longer says "principal
+      contributor" (Maio Labs), "1:1s, hiring and firing" (Carlsberg), the web DAU growth (Day One) or names Cursor,
+      Claude Code and GitHub Codex (Day One)
+- [ ] Day One: confirm the AI-assisted development line on `/work/`, and which tools were used when (the role ended in
+      April 2025)
+- [ ] Carlsberg: confirm "hiring, mentoring, performance reviews and career development" matches what you were
+      responsible for
+- [ ] Maio Labs: confirm what the delivery environment (AWS ECS Fargate, Terraform) was built by you or by colleagues
+- [ ] Case studies: nothing links to them while they are `draft: true`. Finish them one at a time; removing
+      `draft: true` from an entry brings back its "View case study" links on the home page and `/work/` and adds it
+      to the sitemap
 
 ## Go live (only after "Must fix before merging" is done)
 
@@ -54,7 +59,8 @@ the old GitHub Pages site until these steps are done, in this order:
       before adding one (the two pages say "more than seven" and "13")
 - [ ] Offline Rituals: swap the phone picture for the ritual text message or the journal (`mobileImage` in
       `src/content/work/offline-rituals.mdx`). For now it shows the public home page
-- [ ] A social sharing image, 1200 × 630, then add an `og:image` tag in `src/layouts/Base.astro`
+- [ ] The social sharing image (`public/og.png`) is a capture of the home page's introduction. Recapture it if the
+      introduction changes
 - [ ] Optional: swap the generic LinkedIn and GitHub icons in `src/components/Icon.astro` for the official marks
 
 Put images under `public/images/` and set the path in the entry's frontmatter; the placeholder frame is replaced

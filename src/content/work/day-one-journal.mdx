@@ -9,40 +9,48 @@ categories:
   - "MobX"
   - "Offline-first PWA"
   - "End-to-end encryption"
-  - "AI-assisted development"
-introHtml: "<p>Performance work and features for Day One's web app, an offline-first progressive web app where journal content is encrypted client-side, end to end. I implemented virtualized scrolling for large journal lists with media previews, and built the client-side conflict detection and merging for one person's edits across devices, since the server kept the last write. Web daily active users grew around 20% over the period.</p><p>I also led the move to AI-assisted development across Day One product development, using Cursor, Claude Code and GitHub Codex for planning, documentation and implementation.</p>"
-summary: "Performance work and features for Day One's offline-first web app, where journal content is encrypted client-side: virtualized journal lists and conflict handling across devices."
+introHtml: "<p>Day One's web app is an offline-first progressive web app where journal content is encrypted client-side, end to end. The server kept the last write, so an edit on one device could overwrite an edit made on another.</p><ul><li>Built client-side conflict detection and merging for one person's edits across devices.</li><li>Virtualised long entry lists with media previews, so large journals stay responsive.</li><li>Led the move to AI-assisted development across Day One product development, for planning, documentation and implementation.</li></ul>"
+summary: "Day One's offline-first web app, where journals are encrypted in the browser: client-side merging so edits on different devices don't overwrite each other, and virtualised lists for large journals."
 name: "Day One Journal"
-blurb: "I worked on Day One's web app, where journals are encrypted in the browser and keep working offline. The server kept the last write, so I built the client-side merging that stops one device's edits from overwriting another's, plus virtualized lists for big journals."
+tagline: "Keeping private journals in sync"
+blurb:
+  - "When someone edited the same journal entry on two devices, the last save could overwrite their earlier changes."
+  - "I built client-side conflict detection and merging for Day One's encrypted, offline-first web app. I also virtualised long entry lists to keep large journals responsive."
+tags:
+  - "React"
+  - "TypeScript"
+  - "Offline-first"
+  - "Data synchronisation"
+visual: "note"
 stack: "React, TypeScript, MobX, PWA"
 team: "Day One web team at Automattic, which made its own product decisions"
 theme: "navy"
 image: "/images/day-one-journal.webp"
+imageAlt: "Day One's web app: a journal's list of entries next to an open entry"
 mobileImage: "/images/day-one-journal-phone.webp"
-featured: true
 draft: true
 ---
 
 import Metrics from '@/components/Metrics.astro';
 import Section from '@/components/Section.astro';
 
-<Section title="The problem">
+<Section title="Edits that overwrote each other">
 
-The web app had launched before I joined. It had to cope with large journals full of media, written on more than one device, and the server kept the last write, so an edit on one device could silently replace an edit on another.
-
-</Section>
-
-<Section title="Constraints">
-
-Journal content is encrypted client-side, end to end, so conflicts had to be found and merged on the client. And the app had to keep working offline.
+The web app had launched before I joined. People kept large journals full of media, often written on more than one device, and the server kept the last write. An edit on one device could silently replace an edit made on another, which in a journal means losing someone's writing.
 
 </Section>
 
-<Section title="What I did">
+<Section title="Encrypted, and offline">
 
-- Implemented virtualized scrolling for large journal lists with media previews, so big collections stay responsive.
-- Built client-side conflict detection and merging for one person's edits across devices, over the encrypted data layer.
-- Led the move to AI-assisted development across Day One product development, with Cursor, Claude Code and GitHub Codex for planning, documentation and implementation.
+Journal content is encrypted client-side, end to end, so the server can't read it, let alone merge it. Conflicts had to be found and merged on the client, and the app had to keep working offline.
+
+</Section>
+
+<Section title="What I built">
+
+- Client-side conflict detection and merging for one person's edits across devices, on top of the existing encrypted data layer.
+- Virtualised scrolling for large journal lists with media previews, so big collections stay responsive.
+- I also led the move to AI-assisted development across Day One product development, for planning, documentation and implementation.
 
 <div class="case-shots">
   <figure class="case-shot--phone">
@@ -53,24 +61,14 @@ Journal content is encrypted client-side, end to end, so conflicts had to be fou
 
 </Section>
 
-<Section title="Hardest problem">
+<Section title="Merging on the client">
 
-Conflicts between devices. The server kept whichever write arrived last, so the client had to notice when two devices changed the same entry, decide what to keep and merge the rest, without the server ever reading the content.
-
-</Section>
-
-<Section title="Outcome">
-
-<Metrics
-  items={[
-    { metric: "~20%", label: "growth in web daily active users over the period" }
-  ]}
-/>
+The server kept whichever write arrived last, so the client had to notice when two devices changed the same entry, decide what to keep and merge the rest, without the server ever reading the content.
 
 </Section>
 
-<Section title="What I'd do differently">
+<Section title="What I'd measure next time">
 
-Benchmark the performance work. The virtualized lists kept big journals responsive, but I never measured them, so I can't put a number on it.
+Benchmark the performance work. The virtualised lists kept big journals responsive, but I never measured them, so I can't put a number on it.
 
 </Section>

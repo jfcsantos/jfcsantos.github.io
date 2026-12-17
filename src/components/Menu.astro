@@ -28,7 +28,7 @@ import SocialIcons from './SocialIcons.astro';
   <nav aria-label="Main" class="menu__links">
     {menuLinks.map((link) => <a href={link.url}>{link.label}</a>)}
   </nav>
-  <!-- Page-specific controls, such as /ride/'s calm mode. -->
+  <!-- Page-specific controls, such as the home page's calm mode. -->
   <slot />
   <SocialIcons class="menu__social" />
 </dialog>

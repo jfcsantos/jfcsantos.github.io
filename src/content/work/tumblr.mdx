@@ -8,40 +8,56 @@ categories:
   - "TypeScript"
   - "GraphQL"
   - "A/B testing"
-  - "Signup and onboarding"
-introHtml: "<p>Led the rebuild of Tumblr's signup, onboarding and content discovery: fewer form fields, social logins and better category suggestions. Tested against a holdout, it brought roughly 2% more signups and 5% more daily active users. I also built the login-wall experiment and argued for the softer version that later shipped.</p><p>Responsive, high-performance features for a social platform serving millions of people, plus contributions to Gutenberg and WordPress.</p>"
-summary: "The rebuild of Tumblr's signup, onboarding and content discovery, tested against a holdout: roughly 2% more signups and 5% more daily active users."
+introHtml: "<p>I owned signup, onboarding and content discovery for a social platform used by millions of people, and shipped responsive, high-performance features alongside contributions to Gutenberg and WordPress.</p><ul><li>Led the rebuild of signup and onboarding: fewer form fields, social logins and better category suggestions. Measured against a holdout group, it brought roughly 2% more signups and 5% more daily active users.</li><li>Built the login-wall experiment and argued for the less restrictive version that later shipped.</li></ul>"
+summary: "Tumblr's signup, onboarding and content discovery, rebuilt and tested against a holdout: roughly 2% more signups and 5% more daily active users."
 name: "Tumblr"
-blurb: "I owned Tumblr's signup, onboarding and content discovery, and led their rebuild. Tested against a holdout, it brought roughly 2% more signups and 5% more daily active users. I also built the login-wall experiment and argued for the softer version that later shipped."
+tagline: "Improving how people discover Tumblr"
+blurb:
+  - "I led the rebuild of Tumblr's signup and onboarding, simplifying forms, adding social login and improving how new users discovered content."
+  - "I also built the login-wall experiment and argued for the less restrictive version that eventually shipped."
+highlights:
+  - value: "~5%"
+    label: "more daily active users"
+  - value: "~2%"
+    label: "more signups"
+  - label: "Rebuild results measured against a holdout group."
+tags:
+  - "React"
+  - "TypeScript"
+  - "GraphQL"
+  - "A/B testing"
+imageLabel: "Login-wall experiment"
 stack: "React, TypeScript, GraphQL"
 team: "Tumblr user-acquisition team at Automattic; I owned signup, onboarding and content discovery"
 theme: "coral"
 image: "/images/tumblr-login-wall.webp"
+imageAlt: "Tumblr's login wall: a sign-up card with Google, Apple and email buttons over the dimmed dashboard"
 focus: "center"
 mobileImage: "/images/tumblr-login-wall-mobile.webp"
-featured: true
 draft: true
 ---
 
 import Metrics from '@/components/Metrics.astro';
 import Section from '@/components/Section.astro';
 
-<Section title="The problem">
+<Section title="Why new visitors didn't stay">
 
 Too few visitors signed up, and too few new users stayed. There were no signup prompts, the form had too many fields, and onboarding didn't give people a reason to come back.
 
 </Section>
 
-<Section title="Constraints">
+<Section title="A community that notices every change">
 
 A social platform used by millions, with long-time users who notice every change. Anything that put content behind a login had to be weighed against how they'd react.
 
 </Section>
 
-<Section title="What I did">
+<Section title="What I owned">
+
+I was on Tumblr's user-acquisition team at Automattic, where signup, onboarding and content discovery were mine.
 
 - Rebuilt signup with fewer form fields and social logins.
-- Owned onboarding and content discovery, with better category suggestions for new users.
+- Reworked onboarding and content discovery, with better category suggestions for new users.
 - Built login walls as an experiment, then argued for a softer version once the results and the community feedback were in. The softer version shipped.
 
 <div class="case-shots">
@@ -57,13 +73,13 @@ A social platform used by millions, with long-time users who notice every change
 
 </Section>
 
-<Section title="Hardest problem">
+<Section title="The login wall">
 
-The login walls. Registrations jumped, and long-time users pushed back hard, some talking about a boycott if the walls weren't reverted. I put the experiment results next to that feedback in a public forum and argued for a softer version, which is what shipped.
+Registrations jumped, and long-time users pushed back hard, some talking about a boycott if the walls weren't reverted. I put the experiment results next to that feedback in a public forum and argued for a softer version, which is what shipped.
 
 </Section>
 
-<Section title="Outcome">
+<Section title="What the holdout showed">
 
 <Metrics
   items={[
@@ -74,7 +90,7 @@ The login walls. Registrations jumped, and long-time users pushed back hard, som
 
 </Section>
 
-<Section title="What I'd do differently">
+<Section title="Guardrails, next time">
 
 Set guardrails before launch: next to signups, track what existing users do and say, so a jump in one number can't hide a cost somewhere else.
 

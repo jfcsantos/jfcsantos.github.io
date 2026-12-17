@@ -3,14 +3,14 @@ import { getCollection } from 'astro:content';
 
 import { toolsDraft } from '@/content/data';
 import { siteUrl } from '@/lib/seo';
-import { getWork, hasPage, workPath } from '@/lib/work';
+import { getWork, isPublished, workPath } from '@/lib/work';
 
 export const GET: APIRoute = async () => {
   const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
   const paths = [
     '/',
     '/work/',
-    ...(await getWork()).filter((entry) => hasPage(entry) && !entry.data.draft).map(workPath),
+    ...(await getWork()).filter(isPublished).map(workPath),
     '/posts/',
     ...posts.map((post) => `/posts/${post.id}/`),
     ...(toolsDraft ? [] : ['/tools/']),

@@ -268,11 +268,6 @@ body:has(.menu[open]) {
   gap: 10px;
   color: var(--hi);
 }
-.rail--full {
-  top: 22px;
-  bottom: 72px;
-  color: inherit;
-}
 .rail__icons {
   display: flex;
   flex-direction: column;
@@ -284,61 +279,8 @@ body:has(.menu[open]) {
   margin-top: 12px;
   background: currentColor;
 }
-.rail--full .rail__line {
-  height: 120px;
-}
-.rail__year {
-  margin-top: auto;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-}
 
-/* ---------- rooms (the main page) ---------- */
-
-.room {
-  position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
-  margin-top: calc(var(--overlap) * -1);
-  padding: 72px var(--pad) 104px;
-  border-radius: var(--overlap) var(--overlap) 0 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 36px;
-}
-.room:first-child {
-  margin-top: 0;
-  padding-top: 22px;
-  border-radius: 0;
-}
-.room:last-child {
-  padding-bottom: 48px;
-}
-.rooms--stacking > .room {
-  position: sticky;
-}
-
-.room__head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px 32px;
-  font-weight: 700;
-}
-
-.statement {
-  max-width: 980px;
-  font-size: clamp(32px, 4.6vw, 68px);
-  line-height: 1.02;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-}
-
-/* hero */
+/* A sentence with links in it, as in the design system post. */
 .hero__sentence {
   max-width: 900px;
   font-size: clamp(25px, 3.5vw, 52px);
@@ -355,92 +297,7 @@ body:has(.menu[open]) {
 .hero__sentence a:hover {
   text-decoration-color: var(--navy);
 }
-.hero__psst {
-  align-self: flex-end;
-  font-size: 15px;
-  font-weight: 500;
-}
 
-/* what I do */
-.services {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
-  gap: 8px 64px;
-}
-.services > div {
-  padding: 22px 0 6px;
-  border-top: 3px solid var(--navy);
-}
-.services h3 {
-  margin: 0 0 8px;
-  font-size: clamp(28px, 3.4vw, 48px);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-.services p {
-  max-width: 480px;
-}
-
-/* projects */
-.project__body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 40px 56px;
-}
-.project__text {
-  flex: 2 1 340px;
-  min-width: 0;
-}
-.project__text h2 {
-  font-size: clamp(42px, 5.2vw, 80px);
-  line-height: 0.97;
-  letter-spacing: -0.04em;
-}
-.project__text p {
-  max-width: 600px;
-  margin-top: 22px;
-  font-size: clamp(19px, 1.7vw, 25px);
-  line-height: 1.28;
-}
-.project__stack {
-  margin-top: 18px;
-  font-size: 16px;
-  font-weight: 500;
-}
-.project__text .more-link {
-  margin-top: 14px;
-}
-.project .shot {
-  flex: 3 1 480px;
-}
-/* alternate the screenshot side from room to room */
-.project:nth-of-type(odd) .shot {
-  order: -1;
-}
-/* a bleeding frame sits on the right, so the left of its picture stays in view, and runs off the room's edge */
-.project:has(.shot--bleed) {
-  overflow: clip;
-}
-.project:has(.shot--bleed) .shot {
-  order: 0;
-}
-.project .shot--bleed .shot__browser,
-.project .shot--bleed .shot__tablet {
-  width: calc(108% + var(--pad));
-  /* wider than its slot, and about as tall as a 4:3 frame filling it */
-  aspect-ratio: 3 / 2;
-}
-/* its phone moves in from the edge, clear of the part of the picture that is still in view */
-.project .shot--bleed .shot__phone {
-  right: 14%;
-}
-/* once a room stacks (its two columns and their gap need 876px), a diagram reads better after the text that names it */
-@media (max-width: 995px) {
-  .project .shot.steps {
-    order: 0;
-  }
-}
 .facts {
   display: flex;
   flex-wrap: wrap;
@@ -691,54 +548,17 @@ body:has(.menu[open]) {
   border-radius: 6px;
 }
 
-/* a diagram in place of a picture: things tried in order, each a step further in, the last in coral */
+/* a routing diagram in place of a picture */
 .steps {
   margin: 0;
   padding-bottom: 0;
 }
 .steps__title {
+  margin-bottom: 20px;
   font-size: clamp(22px, 2.4vw, 36px);
   line-height: 1.08;
   font-weight: 700;
   letter-spacing: -0.03em;
-}
-.steps__list {
-  list-style: none;
-  margin: 24px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  counter-reset: step;
-}
-.steps__list li {
-  display: flex;
-  align-items: center;
-  gap: 0.7em;
-  width: calc(100% - (var(--steps) - 1) * 6%);
-  min-height: clamp(54px, 6vw, 86px);
-  margin-left: calc(var(--step) * 6%);
-  padding: 8px clamp(16px, 2vw, 28px);
-  background: var(--sea);
-  color: var(--navy);
-  border: 3px solid var(--navy);
-  border-radius: 18px;
-  font-size: clamp(19px, 2.1vw, 30px);
-  line-height: 1.05;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  counter-increment: step;
-}
-.steps__list li::before {
-  content: counter(step);
-}
-.steps__list li:last-child {
-  background: var(--coral);
-}
-.steps__note {
-  max-width: 560px;
-  margin-top: 22px;
-  text-wrap: balance;
 }
 
 /* before that */
@@ -797,22 +617,6 @@ body:has(.menu[open]) {
   margin-top: 14px;
 }
 
-/* contact room */
-.hello {
-  font-size: clamp(58px, 12vw, 184px);
-  line-height: 0.92;
-  font-weight: 700;
-  letter-spacing: -0.05em;
-}
-.hello + /* "Go deeper": the link style for moving to another page. */
-.more-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  font-weight: 700;
-}
-
 .email-pill {
   margin-top: 28px;
 }
@@ -840,6 +644,12 @@ body:has(.menu[open]) {
   font-size: clamp(50px, 9vw, 136px);
   line-height: 0.94;
   letter-spacing: -0.045em;
+}
+.page-head__tagline {
+  margin-top: 16px;
+  font-size: clamp(19px, 1.7vw, 24px);
+  font-weight: 700;
+  color: var(--hi);
 }
 .page-head__summary {
   max-width: 760px;
@@ -1201,7 +1011,8 @@ body:has(.menu[open]) {
 .role__when {
   font-weight: 500;
 }
-.role p {
+.role p,
+.role ul {
   margin-top: 10px;
 }
 .role {
@@ -1286,23 +1097,8 @@ body:has(.menu[open]) {
   body {
     font-size: 17px;
   }
-  .room--hero {
-    padding-left: 62px;
-    padding-right: 20px;
-  }
   .rail {
     display: none;
-  }
-  .rail--full {
-    display: flex;
-    left: 6px;
-    gap: 6px;
-  }
-  .rail--full .rail__icons {
-    gap: 6px;
-  }
-  .rail--full .rail__line {
-    height: 90px;
   }
   .menu-button {
     right: 20px;

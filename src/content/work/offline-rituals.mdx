@@ -1,51 +1,58 @@
 ---
-company: "Career break"
-title: "Parental leave"
+company: "Offline Rituals"
+companyUrl: "https://offlinerituals.com/"
+title: "Independent product development"
 start: "2025-04"
-end: "2026-04"
 categories:
   - "Next.js"
   - "Cloudflare"
-  - "OpenNext"
   - "Better Auth"
   - "Creem"
   - "Resend"
   - "Twilio"
-  - "PostHog"
-introHtml: "<p>Parental leave. In that year I designed, built, shipped and monetized <a href=\"https://offlinerituals.com/\">Offline Rituals</a> on my own: a monthly ritual delivery service by email, SMS and a journaling web app.</p>"
-summary: "A monthly ritual delivery service I designed, built, shipped and monetized on my own during parental leave, with email, SMS and a journaling web app."
+introHtml: "<p>During parental leave I designed, built and launched <a href=\"https://offlinerituals.com/\">Offline Rituals</a> on my own: a paid monthly subscription that helps families spend time together away from screens. Each month's ritual arrives by email or text, and families keep the memories in a private journal. I still run and develop it, from subscriptions and payments to delivery.</p>"
+summary: "A paid subscription that helps families spend time together away from screens. I designed, built and launched it on my own during parental leave, and I still run it."
 name: "Offline Rituals"
-blurb: "On parental leave I designed, built and launched a paid monthly ritual service by myself, and I still run it. Rituals go out by email, SMS and a web app people use for journaling."
+label: "Independent product"
+tagline: "Building and running my own product"
+blurb:
+  - "During parental leave, I designed and launched a paid subscription that helps families spend time together away from screens."
+  - "Every month, families receive an activity by email or text and can save the memory in a private journal. I built and still run the service, from subscriptions to delivery."
+tags:
+  - "Next.js"
+  - "Cloudflare"
+  - "Resend"
+  - "Twilio"
+productUrl: "https://offlinerituals.com/"
 stack: "Next.js, Cloudflare, Better Auth, Creem, Resend, Twilio, PostHog"
 team: "Just me"
 theme: "coral"
 image: "/images/offline-rituals.webp"
+imageAlt: "The Offline Rituals home page: Make the kind of childhood they'll talk about forever"
 mobileImage: "/images/offline-rituals-phone.webp"
-bleed: true
-featured: true
 draft: true
 ---
 
 import Metrics from '@/components/Metrics.astro';
 import Section from '@/components/Section.astro';
 
-<Section title="The problem">
+<Section title="An idea and a year of parental leave">
 
-I had an idea for a monthly ritual subscription and a year of parental leave. It would only count as a product once people could pay for it, and I was building all of it myself.
+I had an idea for a monthly subscription that gives families something to do together away from screens, and a year of parental leave. It would only count as a product once people could pay for it, and I was building all of it myself.
 
 </Section>
 
-<Section title="Constraints">
+<Section title="One person, three channels">
 
 One person for the product, the design, the code and the payments, with every ritual going out on three channels: email, SMS and the web app.
 
 </Section>
 
-<Section title="What I did">
+<Section title="What I built">
 
-- Deployed the web app to Cloudflare with OpenNext, with Better Auth for login.
-- Deployed Creem for payments, Resend for email and Twilio for SMS, so each monthly ritual reaches subscribers on every channel.
-- Built the journaling space and the ritual archive in the web app, and added PostHog analytics.
+- The web app on Cloudflare with OpenNext, with Better Auth for login.
+- Payments with Creem, email with Resend and SMS with Twilio, so each monthly ritual reaches subscribers on every channel.
+- The family journaling space and the ritual archive in the web app, with PostHog analytics.
 
 <div class="case-shots">
   <figure class="case-shot--phone">
@@ -56,13 +63,15 @@ One person for the product, the design, the code and the payments, with every ri
 
 </Section>
 
-<Section title="Hardest problem">
+<Section title="Making the parts work together">
 
-The seams between the parts. Payments, login and delivery over email, SMS and the web app each worked on their own, and most of the attention went into making them work together.
+Payments, login and delivery over email, SMS and the web app each worked on their own. Most of the attention went into making them work together.
 
 </Section>
 
-<Section title="Outcome">
+<Section title="Where it is now">
+
+I still run it, from the technical architecture to the day-to-day operations. [Visit Offline Rituals](https://offlinerituals.com/).
 
 <Metrics
   items={[

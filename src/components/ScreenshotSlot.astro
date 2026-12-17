@@ -7,6 +7,7 @@
  * `steps` draws a diagram instead of a picture, and `mark` puts one coral outline on a picture.
  * A picture that is missing gets a labelled placeholder.
  */
+import RouteDiagram from '@/components/RouteDiagram.astro';
 import ShotPicture from '@/components/ShotPicture.astro';
 import type { WorkEntry } from '@/lib/work';
 
@@ -15,6 +16,8 @@ type Mark = NonNullable<Work['mark']>;
 
 interface Props {
   label: string;
+  /** Describes `image`; defaults to "<label> screenshot". */
+  alt?: string;
   image?: string;
   mobileImage?: string;
   beforeImage?: string;
@@ -22,14 +25,13 @@ interface Props {
   focus?: Work['focus'];
   mark?: Mark;
   steps?: Work['steps'];
-  /** Home page rooms only: the frame runs off the right edge of the room. */
-  bleed?: boolean;
   phone?: boolean;
   wide?: boolean;
 }
 
 const {
   label,
+  alt = `${label} screenshot`,
   image,
   mobileImage,
   beforeImage,
@@ -37,7 +39,6 @@ const {
   focus = 'top',
   mark,
   steps,
-  bleed = false,
   phone = true,
   wide = false
 } = Astro.props;
@@ -55,12 +56,7 @@ const pair = [
   steps ? (
     <figure class="shot steps">
       <figcaption class="steps__title">{steps.title}</figcaption>
-      <ol class="steps__list" role="list" style={`--steps: ${steps.items.length}`}>
-        {steps.items.map((item, index) => (
-          <li style={`--step: ${index}`}>{item}</li>
-        ))}
-      </ol>
-      {steps.note ? <p class="steps__note">{steps.note}</p> : null}
+      <RouteDiagram steps={steps} />
     </figure>
   ) : frame === 'phones' ? (
     <div class="shot shot--phones">
@@ -83,7 +79,7 @@ const pair = [
       ))}
     </div>
   ) : (
-    <div class:list={['shot', { 'shot--wide': wide, 'shot--bleed': bleed }]} style={`--focus: ${focus}`}>
+    <div class:list={['shot', { 'shot--wide': wide }]} style={`--focus: ${focus}`}>
       <div class={frame === 'tablet' ? 'shot__tablet' : 'shot__browser'}>
         {frame === 'browser' ? (
           <div class="shot__bar" aria-hidden="true">
@@ -94,7 +90,7 @@ const pair = [
         ) : null}
         <div class="shot__screen">
           {image ? (
-            <ShotPicture src={image} alt={`${label} screenshot`} mark={markOn('image')} loading={loading} />
+            <ShotPicture src={image} alt={alt} mark={markOn('image')} loading={loading} />
           ) : (
             <div class="shot__placeholder">
               <div class="shot__skeleton" aria-hidden="true">

@@ -6,7 +6,7 @@ import TopBand from '@/components/TopBand.astro';
 import { site } from '@/content/data';
 import Base from '@/layouts/Base.astro';
 
-const description = `Get in touch with João Santos, Software Engineer in Lisbon. Email ${site.email}, or find him on LinkedIn.`;
+const description = `Contact João Santos, Senior Product Engineer in Lisbon. Available now for senior and staff product roles, permanent or contract, remote on European hours. Email ${site.email}.`;
 ---
 
 <Base title="Contact" description={description} path="/contact/">
@@ -17,7 +17,7 @@ const description = `Get in touch with João Santos, Software Engineer in Lisbon
       <Crumbs trail={[{ label: 'Home', url: '/' }, { label: 'Contact' }]} />
       <h1>Say hello.</h1>
       <p class="page-head__summary">
-        Tell me what you&apos;re working on and where you think I could help. I&apos;m in Lisbon and work remotely, on European hours.
+        {site.availability} Tell me what you&apos;re building and where you think I could help.
       </p>
     </header>
   </main>

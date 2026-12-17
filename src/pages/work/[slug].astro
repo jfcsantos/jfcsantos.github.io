@@ -9,7 +9,7 @@ import SideRail from '@/components/SideRail.astro';
 import TopBand from '@/components/TopBand.astro';
 import Base from '@/layouts/Base.astro';
 import { articleSchema, breadcrumbSchema } from '@/lib/seo';
-import { entryName, getWork, hasPage, workPath, yearRange, type WorkEntry } from '@/lib/work';
+import { entryName, getWork, hasPage, shot, workPath, yearRange, type WorkEntry } from '@/lib/work';
 
 export const getStaticPaths = (async () => {
   const pages = (await getWork()).filter(hasPage);
@@ -76,7 +76,7 @@ const facts = [
 
       <div class="page-body">
         <div class="page-shot">
-          <ScreenshotSlot label={`${name} hero`} image={data.image} phone={false} wide />
+          <ScreenshotSlot label={`${name} hero`} {...shot(entry)} phone={false} wide />
         </div>
         <Content />
       </div>

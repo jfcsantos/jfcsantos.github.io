@@ -18,12 +18,18 @@ categories:
 introHtml: "<p>Principal contributor to a multi-tenant healthcare SaaS platform for clinics, covering client management, scheduling, session tracking, treatment plans and invoicing. I designed its role-based access control and built the agent harness and tools behind its in-app AI assistant: 22 tools, each with a PII check, plus text and voice navigation across 67 screens. The assistant shipped as an MVP into client testing.</p><p>Frontend-led full-stack work in React 19, Vite, TanStack Router and Query and Tailwind 4, on an Elysia.js and Bun backend with Drizzle ORM and PostgreSQL 16. Deployed under a split residency model: client data and the inference layer on the client's own servers, the delivery environment on AWS ECS Fargate with Terraform. Retrieval came from an internal platform's RAG pipeline, built by colleagues; I connected the assistant to it.</p>"
 summary: "A multi-tenant healthcare platform for clinics, where I designed the access control and built the 22 tools behind its in-app AI assistant, an MVP that reached client testing."
 name: "AI assistant for clinics"
-blurb: "I was principal contributor to a multi-tenant healthcare platform for clinics. I designed its access control and built the tools behind its AI assistant, which reached client testing as an MVP."
+blurb: "I was principal contributor to a multi-tenant healthcare platform for clinics. I designed its access control and built the tools behind its AI assistant, and swapped the embedding search in my first design for navigation that asks the model last, so clinic staff get predictable results. It reached client testing as an MVP."
 stack: "React 19, Bun, Elysia.js, Drizzle ORM, PostgreSQL 16, model APIs"
 team: "Maio Labs product team, where I was principal contributor"
 theme: "blue"
-image: "/images/maio-labs-resolver.svg"
-mobileImage: "/images/maio-labs-resolver-phone.svg"
+steps:
+  title: "How the assistant finds a screen"
+  items:
+    - "Exact path"
+    - "Cache"
+    - "Keyword match"
+    - "Model, last"
+  note: "Each step answers only when the one before it can't. 67 screens, in English and Portuguese, by text or voice."
 featured: true
 draft: true
 ---

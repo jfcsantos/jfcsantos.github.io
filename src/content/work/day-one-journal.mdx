@@ -13,10 +13,12 @@ categories:
 introHtml: "<p>Performance work and features for Day One's web app, an offline-first progressive web app where journal content is encrypted client-side, end to end. I implemented virtualized scrolling for large journal lists with media previews, and built the client-side conflict detection and merging for one person's edits across devices, since the server kept the last write. Web daily active users grew around 20% over the period.</p><p>I also led the move to AI-assisted development across Day One product development, using Cursor, Claude Code and GitHub Codex for planning, documentation and implementation.</p>"
 summary: "Performance work and features for Day One's offline-first web app, where journal content is encrypted client-side: virtualized journal lists and conflict handling across devices."
 name: "Day One Journal"
-blurb: "I worked on Day One's web app, where journals are encrypted in the browser and keep working offline. I built virtualized lists for big journals and the client-side merging that keeps one device's edits from overwriting another's."
+blurb: "I worked on Day One's web app, where journals are encrypted in the browser and keep working offline. The server kept the last write, so I built the client-side merging that stops one device's edits from overwriting another's, plus virtualized lists for big journals."
 stack: "React, TypeScript, MobX, PWA"
 team: "Day One web team at Automattic, which made its own product decisions"
 theme: "navy"
+image: "/images/day-one-journal.webp"
+mobileImage: "/images/day-one-journal-phone.webp"
 featured: true
 draft: true
 ---
@@ -41,6 +43,13 @@ Journal content is encrypted client-side, end to end, so conflicts had to be fou
 - Implemented virtualized scrolling for large journal lists with media previews, so big collections stay responsive.
 - Built client-side conflict detection and merging for one person's edits across devices, over the encrypted data layer.
 - Led the move to AI-assisted development across Day One product development, with Cursor, Claude Code and GitHub Codex for planning, documentation and implementation.
+
+<div class="case-shots">
+  <figure class="case-shot--phone">
+    <img src="/images/day-one-journal-phone.webp" alt="Day One journal list on a phone, the Today view" decoding="async" />
+    <figcaption>The journal list on a phone.</figcaption>
+  </figure>
+</div>
 
 </Section>
 

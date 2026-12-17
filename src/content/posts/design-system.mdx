@@ -21,7 +21,7 @@ import SocialIcons from '@/components/SocialIcons.astro';
 export const colours = [
   { name: 'Sea', token: '--sea', hex: '#BFE8DC', use: 'Page ground, first and last room', ink: '#0B2B3A' },
   { name: 'Navy', token: '--navy', hex: '#0B2B3A', use: 'All text, dark rooms, borders', ink: '#FFFFFF' },
-  { name: 'Coral', token: '--coral', hex: '#FF7F6B', use: 'One accent: the email pill, link underlines', ink: '#0B2B3A' },
+  { name: 'Coral', token: '--coral', hex: '#FF7F6B', use: 'One accent: the email pill, link underlines, the mark on a picture', ink: '#0B2B3A' },
   { name: 'Blue', token: '--blue', hex: '#2456D6', use: 'Third room, post headers', ink: '#FFFFFF' },
   { name: 'Paper', token: '--paper', hex: '#FFFFFF', use: 'Reading surfaces', ink: '#0B2B3A' },
   { name: 'Mist', token: '--mist', hex: '#EEF4F3', use: 'Cards and placeholders on paper', ink: '#0B2B3A' }
@@ -40,7 +40,7 @@ export const typeScale = [
   { name: 'Display', css: 'clamp(58px, 12vw, 184px) / 0.92, weight 700, tracking -0.05em', sample: 'Say hello.', size: 'clamp(40px, 7vw, 96px)' },
   { name: 'Page title', css: 'clamp(50px, 9vw, 136px) / 0.94, weight 700, tracking -0.045em', sample: 'Day One Journal', size: 'clamp(34px, 5vw, 64px)' },
   { name: 'Statement', css: 'clamp(32px, 4.6vw, 68px) / 1.02, weight 700, tracking -0.035em', sample: 'Front ends that hold up.', size: 'clamp(26px, 3.4vw, 44px)' },
-  { name: 'Hero sentence', css: 'clamp(25px, 3.5vw, 52px) / 1.12, weight 700, tracking -0.03em', sample: 'Hi, I’m João, a Software Engineer.', size: 'clamp(22px, 2.6vw, 34px)' },
+  { name: 'Hero sentence', css: 'clamp(25px, 3.5vw, 52px) / 1.12, weight 700, tracking -0.03em', sample: 'Hi, I’m João, a Senior Product Engineer.', size: 'clamp(22px, 2.6vw, 34px)' },
   { name: 'Body', css: '19px / 1.45 (17px on phones), weight 400', sample: 'I build web apps that keep working when the network doesn’t.', size: '19px' },
   { name: 'Label', css: '19px / 1.45, weight 700', sample: '2024 to 2025 · Automattic', size: '19px' }
 ];
@@ -70,7 +70,7 @@ The name is the logo. There is no separate mark.
 </div>
 
 Always the full name, in sentence case, in bold Space Grotesk, with the accent on the a. Never all capitals and
-never abbreviated. The role beside it is “Software Engineer”.
+never abbreviated. The role beside it is “Senior Product Engineer”.
 
 ## Colour
 
@@ -153,11 +153,11 @@ There are four kinds of link, and no others.
       <tr>
         <th scope="row">Primary</th>
         <td><span class="email-pill" style="font-size: 19px; min-height: 52px; white-space: nowrap">Email pill</span></td>
-        <td>The coral pill. Only for email, and only once on a page. Nothing else is coral and filled.</td>
+        <td>The coral pill. Only for email, and only once on a page. Nothing else you can click is coral and filled.</td>
       </tr>
       <tr>
         <th scope="row">Go deeper</th>
-        <td><span class="more-link" style="text-decoration: underline">Read the case study<Icon name="arrow" /></span></td>
+        <td><span class="more-link" style="text-decoration: underline">Read more<Icon name="arrow" /></span></td>
         <td>Bold text with an arrow, for moving to another page. Cards that link show the arrow alone.</td>
       </tr>
       <tr>
@@ -189,13 +189,46 @@ rule.
   <span class="icon-link"><Icon name="menu" /></span>
 </div>
 
-### Screenshot frame
+### Picture frames
 
-A browser frame and an overlapping phone frame. Until a real screenshot is supplied it draws a placeholder.
+Each project gets the outline that suits its picture, so the rooms do not all look alike. The default is a
+browser window with a phone over its corner. Until a real picture is supplied the frame draws a placeholder.
 
 <div class="specimen">
   <ScreenshotSlot label="Product" />
 </div>
+
+A tablet outline is for work that ran on one.
+
+<div class="specimen">
+  <ScreenshotSlot label="Product" frame="tablet" />
+</div>
+
+Two phones side by side show a before and an after. The mark, one coral outline with a short label, points at
+the part I built or changed. A picture carries one mark at most.
+
+<div class="specimen">
+  <ScreenshotSlot
+    label="Tumblr signup"
+    frame="phones"
+    beforeImage="/images/tumblr-signup-before.webp"
+    image="/images/tumblr-signup-after.webp"
+    mark={{ label: 'Removed', on: 'beforeImage', place: 'inside', x: 8.5, y: 36.2, width: 83, height: 7.8 }}
+  />
+</div>
+
+Where the work leaves nothing to see on screen, a diagram stands in for the picture: things tried in order,
+each a step further in, the last one in coral.
+
+<div class="specimen">
+  <ScreenshotSlot
+    label="Product"
+    steps={{ title: 'How the assistant finds a screen', items: ['Exact path', 'Cache', 'Keyword match', 'Model, last'] }}
+  />
+</div>
+
+On the home page a frame can also run off the right edge of its room, which shows the picture larger than its
+slot allows.
 
 ### Rows
 

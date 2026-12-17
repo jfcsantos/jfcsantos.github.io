@@ -1,0 +1,25 @@
+---
+/** One picture inside a frame, with the coral mark when it sits on this picture. */
+import type { WorkEntry } from '@/lib/work';
+
+interface Props {
+  src: string;
+  alt: string;
+  mark?: WorkEntry['data']['mark'];
+  loading: 'eager' | 'lazy';
+}
+
+const { src, alt, mark, loading } = Astro.props;
+---
+
+<img class="shot__image" src={src} alt={alt} loading={loading} decoding="async" />
+{
+  mark ? (
+    <div
+      class={`shot__mark shot__mark--${mark.place}`}
+      style={`left: ${mark.x}%; top: ${mark.y}%; width: ${mark.width}%; height: ${mark.height}%`}
+    >
+      <div class="shot__mark-label">{mark.label}</div>
+    </div>
+  ) : null
+}

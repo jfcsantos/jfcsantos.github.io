@@ -1,59 +1,134 @@
 ---
 /**
- * A browser frame (and optional phone frame) for a product screenshot.
- * Pass `image` / `mobileImage` to show real screenshots; without them a
- * labelled placeholder is drawn.
+ * The picture for a work entry or a tool, in the outline that suits what it shows:
+ * - `browser` (the default): `image` in a browser window, with `mobileImage` in a phone over its corner.
+ * - `tablet`: the same pair, with `image` in a tablet outline.
+ * - `phones`: `beforeImage` and `image` side by side in two phone outlines, captioned Before and After.
+ * `steps` draws a diagram instead of a picture, and `mark` puts one coral outline on a picture.
+ * A picture that is missing gets a labelled placeholder.
  */
+import ShotPicture from '@/components/ShotPicture.astro';
+import type { WorkEntry } from '@/lib/work';
+
+type Work = WorkEntry['data'];
+type Mark = NonNullable<Work['mark']>;
+
 interface Props {
   label: string;
   image?: string;
   mobileImage?: string;
+  beforeImage?: string;
+  frame?: Work['frame'];
+  focus?: Work['focus'];
+  mark?: Mark;
+  steps?: Work['steps'];
+  /** Home page rooms only: the frame runs off the right edge of the room. */
+  bleed?: boolean;
   phone?: boolean;
   wide?: boolean;
 }
 
-const { label, image, mobileImage, phone = true, wide = false } = Astro.props;
+const {
+  label,
+  image,
+  mobileImage,
+  beforeImage,
+  frame = 'browser',
+  focus = 'top',
+  mark,
+  steps,
+  bleed = false,
+  phone = true,
+  wide = false
+} = Astro.props;
+
+const markOn = (picture: Mark['on']) => (mark?.on === picture ? mark : undefined);
+/** Only the case-study header, the one wide frame, sits in the first screen. */
+const loading = wide ? 'eager' : 'lazy';
+const pair = [
+  { caption: 'Before', src: beforeImage, on: 'beforeImage' },
+  { caption: 'After', src: image, on: 'image' }
+] as const;
 ---
 
-<div class={wide ? 'shot shot--wide' : 'shot'}>
-  <div class="shot__browser">
-    <div class="shot__bar" aria-hidden="true">
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
-    {
-      image ? (
-        <img class="shot__image" src={image} alt={`${label} screenshot`} />
-      ) : (
-        <div class="shot__placeholder">
-          <div class="shot__skeleton" aria-hidden="true">
-            <i />
-            <div>
-              <i />
-              <i />
-              <i />
-            </div>
+{
+  steps ? (
+    <figure class="shot steps">
+      <figcaption class="steps__title">{steps.title}</figcaption>
+      <ol class="steps__list" role="list" style={`--steps: ${steps.items.length}`}>
+        {steps.items.map((item, index) => (
+          <li style={`--step: ${index}`}>{item}</li>
+        ))}
+      </ol>
+      {steps.note ? <p class="steps__note">{steps.note}</p> : null}
+    </figure>
+  ) : frame === 'phones' ? (
+    <div class="shot shot--phones">
+      {pair.map(({ caption, src, on }) => (
+        <figure class="shot__pair">
+          <div class="shot__phone">
+            {src ? (
+              <ShotPicture src={src} alt={`${label}, ${caption.toLowerCase()}`} mark={markOn(on)} loading={loading} />
+            ) : (
+              <>
+                <i aria-hidden="true" />
+                <i aria-hidden="true" />
+                <i aria-hidden="true" />
+                <span>[{caption.toUpperCase()}]</span>
+              </>
+            )}
           </div>
-          <span class="shot__label">[{label.toUpperCase()} SCREENSHOT]</span>
+          <figcaption>{caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  ) : (
+    <div class:list={['shot', { 'shot--wide': wide, 'shot--bleed': bleed }]} style={`--focus: ${focus}`}>
+      <div class={frame === 'tablet' ? 'shot__tablet' : 'shot__browser'}>
+        {frame === 'browser' ? (
+          <div class="shot__bar" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        ) : null}
+        <div class="shot__screen">
+          {image ? (
+            <ShotPicture src={image} alt={`${label} screenshot`} mark={markOn('image')} loading={loading} />
+          ) : (
+            <div class="shot__placeholder">
+              <div class="shot__skeleton" aria-hidden="true">
+                <i />
+                <div>
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </div>
+              <span class="shot__label">[{label.toUpperCase()} SCREENSHOT]</span>
+            </div>
+          )}
         </div>
-      )
-    }
-  </div>
-  {
-    phone ? (
-      <div class="shot__phone">
-        {mobileImage ? (
-          <img class="shot__image" src={mobileImage} alt={`${label} on a phone`} />
-        ) : (
-          <>
-            <i aria-hidden="true" />
-            <i aria-hidden="true" />
-            <i aria-hidden="true" />
-            <span>[MOBILE]</span>
-          </>
-        )}
       </div>
-    ) : null
-  }
-</div>
+      {phone ? (
+        <div class="shot__phone">
+          {mobileImage ? (
+            <ShotPicture
+              src={mobileImage}
+              alt={`${label} on a phone`}
+              mark={markOn('mobileImage')}
+              loading={loading}
+            />
+          ) : (
+            <>
+              <i aria-hidden="true" />
+              <i aria-hidden="true" />
+              <i aria-hidden="true" />
+              <span>[MOBILE]</span>
+            </>
+          )}
+        </div>
+      ) : null}
+    </div>
+  )
+}

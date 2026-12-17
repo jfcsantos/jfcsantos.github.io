@@ -11,7 +11,7 @@ screenshot frames, but its wording has not been confirmed with you.
 - [ ] Check the wording:
   - [ ] Hero sentence and the "Software Engineer" label (`src/pages/index.astro`, `site.role`)
   - [ ] "What I do": the headline and the four areas (`services`)
-  - [ ] The five project blurbs (`blurb` in each featured entry in `src/content/work/`)
+  - [ ] The six project blurbs (`blurb` in each featured entry in `src/content/work/`)
   - [ ] The one-line descriptions under "Before that" (`summary` in each entry that is not `featured`)
 - [ ] Confirm the LinkedIn and GitHub URLs in `social` (copied from the old site)
 - [ ] Confirm `public/assets/jsantos-cv.pdf` is the current resume
@@ -38,15 +38,29 @@ the old GitHub Pages site until these steps are done, in this order:
 
 ## Images
 
-- [ ] Day One Journal: desktop and phone screenshots (`image`, `mobileImage` in `src/content/work/day-one-journal.mdx`)
-- [ ] Tumblr: desktop and phone screenshots (`src/content/work/tumblr.mdx`)
-- [ ] Carlsberg CRM: desktop and phone screenshots (`src/content/work/carlsberg-crm.mdx`)
-- [ ] Offline Rituals: a phone screenshot (`mobileImage` in `src/content/work/offline-rituals.mdx`)
+- [ ] Day One Journal: the room shows your web capture of the Daily journal with the mock entries and
+      `dayone-journal-phone.webp` on the phone (`image`, `mobileImage` in `src/content/work/day-one-journal.mdx`).
+      The phone picture is the Today view with the Illustrations journal, not the same entry; swap it if you want
+      the same entry open on both
+- [ ] Tumblr: the room shows your login-wall captures on desktop and phone; the case study adds the username step and the tag picker. Swap the phone picture
+      for your own capture if you have one (`mobileImage` in `src/content/work/tumblr.mdx`)
+- [ ] Carlsberg CRM: the map on an iPad and one screen on an iPhone (`image`, `mobileImage` in
+      `src/content/work/carlsberg-crm.mdx`; its room already draws a tablet). Nothing from the client's data may show.
+      Use captures of the version you built, or get written permission and add a credit line for any designer's
+      pictures: the ones tried so far (tmota.design, 2022 to 2023) postdate your time there, and roberto-viana.com
+      shows a different design
+- [ ] Carlsberg CRM: the "around 2,500 user licences by 2023" and "no signal in cellars" lines in the problem section
+      come from tmota.design and roberto-viana.com. Check them with someone who was there, and get a market count
+      before adding one (the two pages say "more than seven" and "13")
+- [ ] Offline Rituals: swap the phone picture for the ritual text message or the journal (`mobileImage` in
+      `src/content/work/offline-rituals.mdx`). For now it shows the public home page
 - [ ] A social sharing image, 1200 × 630, then add an `og:image` tag in `src/layouts/Base.astro`
 - [ ] Optional: swap the generic LinkedIn and GitHub icons in `src/components/Icon.astro` for the official marks
 
 Put images under `public/images/` and set the path in the entry's frontmatter; the placeholder frame is replaced
-automatically.
+automatically. `frame` picks the outline (`browser`, `tablet`, or `phones` for a before and after), `mark` adds one
+coral outline around the part you built, and `bleed` runs the frame off the edge of its room. Each field is
+described in `src/content.config.ts`.
 
 ## Case studies (currently drafts, hidden from search)
 
@@ -58,6 +72,7 @@ Each case study is the body of a work entry in `src/content/work/`: an entry wit
 - [ ] Maio Labs: read it through, then remove `draft: true`
 - [ ] Offline Rituals: add a "What I'd do differently" section, then remove `draft: true`
 - [ ] Day One Journal, Tumblr, Carlsberg CRM: add the screenshots above, then remove `draft: true`
+- [ ] Bynder: read the short case study through and confirm the screenshot wording ("current product tour, the Brand Guidelines page" and the landing pages caption), then remove `draft: true`. The captures come from Bynder's Storylane demo and show the current product, not the 2016-2019 UI; say so in the copy or swap the images
 
 ## Tech posts (currently drafts, hidden from search)
 

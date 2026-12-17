@@ -31,6 +31,18 @@ export const workPath = (entry: WorkEntry) => `/work/${entry.id}/`;
 
 export const entryName = (entry: WorkEntry) => entry.data.name ?? entry.data.company;
 
+/** What `ScreenshotSlot` needs to draw an entry's picture. */
+export const shot = ({ data }: WorkEntry) => ({
+  image: data.image,
+  mobileImage: data.mobileImage,
+  phone: data.phone,
+  beforeImage: data.beforeImage,
+  frame: data.frame,
+  focus: data.focus,
+  mark: data.mark,
+  steps: data.steps
+});
+
 /** "January 2024 - April 2025", as on /work/. */
 export const monthRange = ({ data }: WorkEntry) =>
   `${monthLabel(data.start)} - ${data.end ? monthLabel(data.end) : 'now'}`;

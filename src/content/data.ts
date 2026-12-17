@@ -3,10 +3,10 @@
 
 export const site = {
   name: 'João Santos',
-  role: 'Software Engineer',
+  role: 'Senior Product Engineer',
   email: 'hello@joaofsantos.com',
   resume: '/assets/jsantos-cv.pdf',
-  location: 'Lisbon, Portugal. I work remotely, on European hours.'
+  availability: "Available now for senior and staff product roles, permanent or contract. I'm in Lisbon and work remotely, on European hours."
 };
 
 export type SocialKey = 'email' | 'linkedin' | 'github' | 'resume';
@@ -20,50 +20,27 @@ export const social: { key: SocialKey; label: string; url: string; external?: bo
 export const menuLinks = [
   { label: 'Work', url: '/#work' },
   { label: 'Work history', url: '/work/' },
-  { label: 'Posts', url: '/posts/' },
-  { label: 'Tools', url: '/tools/' },
   { label: 'Contact', url: `mailto:${site.email}` }
 ];
 
 export const services = [
   {
     title: 'Product front ends',
-    body: "React and TypeScript since 2015, on products like Tumblr's signup flow and Day One's offline-first web app."
+    body: "React and TypeScript since 2015. I owned Tumblr's signup, onboarding and content discovery, and built the client-side merging in Day One's offline-first, encrypted web app."
   },
   {
     title: 'Across the stack',
-    body: 'APIs on Bun and Elysia.js, PostgreSQL with Drizzle ORM, login and payments, deployed to Cloudflare or AWS.'
+    body: 'APIs on Bun and Elysia.js, PostgreSQL with Drizzle ORM, access control for multi-tenant health data, login and payments, deployed to Cloudflare or AWS.'
   },
   {
     title: 'AI features',
-    body: 'I built the tools behind an in-app assistant: 22 of them, each with its own PII check. At Day One I led the move to AI-assisted development.'
+    body: "I built the harness and 22 tools behind an in-app assistant for clinics, each tool with its own PII check, and made navigation ask the model only as a last resort. At Day One I led the move to AI-assisted development."
   },
   {
     title: 'Technical leadership',
-    body: 'Tech Lead for five engineers at Carlsberg, where release time dropped roughly 50%, and Frontend Chapter Lead at Bynder.'
+    body: "Tech Lead for five engineers at Carlsberg, where release time dropped roughly 50%, and Frontend Chapter Lead for five at Bynder. At Carlsberg I also got teams I didn't manage onto one design system."
   }
 ];
-
-export const doors = [
-  {
-    title: 'Work history',
-    body: 'Every role since 2013, with the full story behind the main projects.',
-    url: '/work/',
-    theme: 'sea'
-  },
-  {
-    title: 'Tech posts',
-    body: 'System design and other topics, explained with diagrams you can play with.',
-    url: '/posts/',
-    theme: 'coral'
-  },
-  {
-    title: 'Tools',
-    body: 'Side projects I built for myself and now share. Open one and use it.',
-    url: '/tools/',
-    theme: 'paper'
-  }
-] as const;
 
 export type Tool = { name: string; body: string; stack: string; url?: string; source?: string; image?: string };
 

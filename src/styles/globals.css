@@ -418,6 +418,29 @@ body:has(.menu[open]) {
 .project:nth-of-type(odd) .shot {
   order: -1;
 }
+/* a bleeding frame sits on the right, so the left of its picture stays in view, and runs off the room's edge */
+.project:has(.shot--bleed) {
+  overflow: clip;
+}
+.project:has(.shot--bleed) .shot {
+  order: 0;
+}
+.project .shot--bleed .shot__browser,
+.project .shot--bleed .shot__tablet {
+  width: calc(108% + var(--pad));
+  /* wider than its slot, and about as tall as a 4:3 frame filling it */
+  aspect-ratio: 3 / 2;
+}
+/* its phone moves in from the edge, clear of the part of the picture that is still in view */
+.project .shot--bleed .shot__phone {
+  right: 14%;
+}
+/* once a room stacks (its two columns and their gap need 876px), a diagram reads better after the text that names it */
+@media (max-width: 995px) {
+  .project .shot.steps {
+    order: 0;
+  }
+}
 .facts {
   display: flex;
   flex-wrap: wrap;
@@ -431,27 +454,34 @@ body:has(.menu[open]) {
   color: var(--hi);
 }
 
-/* screenshot frames */
+/* picture frames */
 .shot {
   position: relative;
   min-width: 0;
+  /* room for the phone, which hangs below the frame */
   padding-bottom: 6%;
 }
 .shot--wide {
   padding-bottom: 0;
 }
-.shot__browser {
+.shot__browser,
+.shot__tablet {
   aspect-ratio: 4 / 3;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   background: var(--paper);
   color: var(--navy);
   border: 3px solid var(--navy);
+}
+.shot--wide .shot__browser,
+.shot--wide .shot__tablet {
+  aspect-ratio: 16 / 9;
+}
+.shot__browser {
+  overflow: hidden;
   border-radius: 18px;
 }
 .shot--wide .shot__browser {
-  aspect-ratio: 16 / 9;
   border-radius: 22px;
 }
 .shot__bar {
@@ -466,16 +496,47 @@ body:has(.menu[open]) {
   border-radius: 50%;
   background: var(--navy);
 }
+/* a tablet: a bezel all round, with the camera on a short edge */
+.shot__tablet {
+  --bezel: clamp(9px, 1.5vw, 15px);
+  position: relative;
+  padding: var(--bezel);
+  border-radius: 22px;
+}
+.shot__tablet::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--bezel) / 2 - 3px);
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--navy);
+}
+.shot__screen {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.shot__tablet .shot__screen {
+  overflow: hidden;
+  border: 3px solid var(--navy);
+  border-radius: 8px;
+}
 .shot__image {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top;
+  object-position: center var(--focus, top);
+}
+.shot__screen > .shot__image {
+  position: absolute;
+  inset: 0;
 }
 .shot__placeholder {
-  position: relative;
-  flex: 1 1 auto;
+  position: absolute;
+  inset: 0;
   padding: 16px;
 }
 .shot__skeleton {
@@ -559,6 +620,125 @@ body:has(.menu[open]) {
   font-size: 11px;
   font-weight: 700;
   text-align: center;
+}
+
+/* before and after: two phones side by side, the later one a step lower */
+.shot--phones {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 7%;
+  padding-bottom: 0;
+}
+.shot__pair {
+  flex: 0 1 250px;
+  min-width: 0;
+  margin: 0;
+  font-weight: 700;
+}
+.shot__pair + .shot__pair {
+  margin-top: 6%;
+}
+.shot__pair .shot__phone {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+}
+.shot__pair figcaption {
+  margin-top: 12px;
+  padding-left: 6px;
+}
+
+/* one coral outline on a picture, around the part I built; its label sits on the top edge like a tab */
+.shot__mark {
+  position: absolute;
+  border: 3px solid var(--coral);
+  border-radius: 0 10px 10px;
+}
+.shot__mark-label {
+  position: absolute;
+  left: -3px;
+  bottom: calc(100% + 3px);
+  padding: 2px 9px;
+  background: var(--coral);
+  color: var(--navy);
+  border-radius: 8px 8px 0 0;
+  font-size: clamp(11px, 1vw, 14px);
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+/* near the top of a picture the label hangs below the outline */
+.shot__mark--below {
+  border-radius: 10px 10px 10px 0;
+}
+.shot__mark--below .shot__mark-label {
+  top: calc(100% + 3px);
+  bottom: auto;
+  border-radius: 0 0 8px 8px;
+}
+/* with no room around the outline it goes inside, at the right end */
+.shot__mark--inside {
+  border-radius: 10px;
+}
+.shot__mark--inside .shot__mark-label {
+  left: auto;
+  right: 4px;
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  border-radius: 6px;
+}
+
+/* a diagram in place of a picture: things tried in order, each a step further in, the last in coral */
+.steps {
+  margin: 0;
+  padding-bottom: 0;
+}
+.steps__title {
+  font-size: clamp(22px, 2.4vw, 36px);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.steps__list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  counter-reset: step;
+}
+.steps__list li {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  width: calc(100% - (var(--steps) - 1) * 6%);
+  min-height: clamp(54px, 6vw, 86px);
+  margin-left: calc(var(--step) * 6%);
+  padding: 8px clamp(16px, 2vw, 28px);
+  background: var(--sea);
+  color: var(--navy);
+  border: 3px solid var(--navy);
+  border-radius: 18px;
+  font-size: clamp(19px, 2.1vw, 30px);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  counter-increment: step;
+}
+.steps__list li::before {
+  content: counter(step);
+}
+.steps__list li:last-child {
+  background: var(--coral);
+}
+.steps__note {
+  max-width: 560px;
+  margin-top: 22px;
+  text-wrap: balance;
 }
 
 /* before that */
@@ -685,6 +865,16 @@ body:has(.menu[open]) {
   z-index: 1;
   /* pull the screenshot up over the coloured header */
   margin: -212px 0 72px;
+}
+/* here a diagram straddles the coloured header and the page, so it gets a ground of its own */
+.page-shot .steps {
+  padding: clamp(22px, 4vw, 56px);
+  background: var(--paper);
+  border: 3px solid var(--navy);
+  border-radius: 22px;
+}
+.page-shot .shot--phones {
+  justify-content: flex-start;
 }
 
 .page-body {
@@ -1014,6 +1204,23 @@ body:has(.menu[open]) {
 .role p {
   margin-top: 10px;
 }
+.role {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.role__body {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.role__shot {
+  flex: 0 0 220px;
+  width: 220px;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 3px solid var(--navy);
+  border-radius: 14px;
+}
 
 /* design system post */
 .swatches {
@@ -1110,4 +1317,42 @@ body:has(.menu[open]) {
   .page-head--shot {
     padding-bottom: 170px;
   }
+  .role {
+    flex-direction: column;
+  }
+  .role__shot {
+    flex: none;
+    width: 100%;
+  }
+}
+
+/* pictures inside a case study's text */
+.case-shots {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin: 24px 0 8px;
+}
+.case-shots figure {
+  margin: 0;
+}
+.case-shots img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center;
+  border: 3px solid var(--navy);
+  border-radius: 14px;
+}
+.case-shots figcaption {
+  margin-top: 8px;
+  font-weight: 700;
+}
+.case-shots figure.case-shot--phone {
+  max-width: 320px;
+}
+.case-shots .case-shot--phone img {
+  aspect-ratio: 9 / 16;
+  object-position: top;
 }

@@ -3,12 +3,11 @@ import { site, social } from '@/content/data';
 export const siteUrl = 'https://joaofsantos.com';
 
 export const defaultDescription =
-  'João Santos is a Software Engineer in Lisbon, Portugal, working remotely. 13 years building web products in React and TypeScript and across the stack, and lately AI features: the tools behind an in-app assistant at Maio Labs. Before that, Automattic (Day One, Tumblr), Carlsberg Group and Bynder.';
+  'João Santos is a Senior Product Engineer in Lisbon who ships whole web products in React and TypeScript, lately with AI inside them. Formerly at Automattic (Tumblr, Day One), Carlsberg Group and Bynder. Available now for remote roles on European hours.';
 
 const sameAs = social.filter((item) => item.key === 'linkedin' || item.key === 'github').map((item) => item.url);
 
-export const personSchema = {
-  '@context': 'https://schema.org',
+export const person = {
   '@type': 'Person',
   '@id': `${siteUrl}/#person`,
   name: site.name,
@@ -18,7 +17,18 @@ export const personSchema = {
   jobTitle: site.role,
   description: defaultDescription,
   address: { '@type': 'PostalAddress', addressLocality: 'Lisbon', addressCountry: 'PT' },
+  alumniOf: [
+    { '@type': 'Organization', name: 'Maio Labs' },
+    { '@type': 'Organization', name: 'Automattic', url: 'https://automattic.com/' },
+    { '@type': 'Organization', name: 'Carlsberg Group', url: 'https://www.carlsberggroup.com/' },
+    { '@type': 'Organization', name: 'Bynder', url: 'https://www.bynder.com/' },
+    { '@type': 'Organization', name: 'Cancer Research UK', url: 'https://www.cancerresearchuk.org/' }
+  ],
   knowsAbout: [
+    'Product engineering',
+    'Growth engineering',
+    'Signup and onboarding flows',
+    'Subscription products',
     'React',
     'TypeScript',
     'JavaScript',
@@ -42,6 +52,21 @@ export const personSchema = {
     'System design'
   ],
   sameAs
+};
+
+export const personSchema = {
+  '@context': 'https://schema.org',
+  ...person
+};
+
+export const profilePageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  '@id': `${siteUrl}/#profile`,
+  url: `${siteUrl}/`,
+  name: `${site.name} · ${site.role}`,
+  inLanguage: 'en',
+  mainEntity: person
 };
 
 export const websiteSchema = {

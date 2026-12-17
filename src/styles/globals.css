@@ -1,5 +1,28 @@
 @import '@fontsource-variable/space-grotesk';
 
+/*
+ * Stands in while Space Grotesk loads: Arial (or its metric twins), scaled to Space Grotesk's width and line metrics,
+ * so the page is the same length before and after the font arrives and a link to #contact lands where it should.
+ */
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
+  font-weight: 300 599;
+  size-adjust: 108%;
+  ascent-override: 90.7%;
+  descent-override: 26.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold');
+  font-weight: 600 900;
+  size-adjust: 100.4%;
+  ascent-override: 97.6%;
+  descent-override: 28.9%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: light;
   --sea: #bfe8dc;
@@ -9,7 +32,7 @@
   --paper: #ffffff;
   --mist: #eef4f3;
   --mist-strong: #e3eceb;
-  --font: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  --font: 'Space Grotesk Variable', 'Space Grotesk', 'Space Grotesk Fallback', system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --pad: clamp(22px, 6vw, 96px);
   --overlap: 44px;
@@ -987,52 +1010,6 @@ body:has(.menu[open]) {
   border-radius: 16px;
 }
 
-/* work history page */
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-  font-size: 15px;
-  font-weight: 500;
-}
-.chips span {
-  padding: 5px 12px;
-  border: 2px solid var(--navy);
-  border-radius: 999px;
-}
-.role + .role {
-  margin-top: 32px;
-}
-.role h3 {
-  font-size: 22px;
-  line-height: 1.2;
-}
-.role__when {
-  font-weight: 500;
-}
-.role p,
-.role ul {
-  margin-top: 10px;
-}
-.role {
-  display: flex;
-  gap: 20px;
-  align-items: flex-start;
-}
-.role__body {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.role__shot {
-  flex: 0 0 220px;
-  width: 220px;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border: 3px solid var(--navy);
-  border-radius: 14px;
-}
-
 /* design system post */
 .swatches {
   display: grid;
@@ -1112,13 +1089,6 @@ body:has(.menu[open]) {
   }
   .page-head--shot {
     padding-bottom: 170px;
-  }
-  .role {
-    flex-direction: column;
-  }
-  .role__shot {
-    flex: none;
-    width: 100%;
   }
 }
 

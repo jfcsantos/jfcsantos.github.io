@@ -5,67 +5,72 @@ import fontUrl from '@fontsource-variable/space-grotesk/files/space-grotesk-lati
 
 import JsonLd from '@/components/JsonLd.astro';
 import { site } from '@/content/data';
-import { defaultDescription, personSchema, shareImage, siteUrl, websiteSchema } from '@/lib/seo';
+import { absolute, graph, pages, shareImage } from '@/lib/seo';
 
 interface Props {
+  /** The whole document title. Defaults to the home page's. */
   title?: string;
   description?: string;
-  path: string;
+  /** The page's own path, with a trailing slash: its canonical URL. Left out on pages that have none, such as the 404. */
+  path?: string;
   type?: 'website' | 'article' | 'profile';
-  /** Draft pages still contain placeholders: keep them out of search results. */
-  draft?: boolean;
+  /** Kept out of search results: drafts (built only in development) and the 404. */
+  noindex?: boolean;
+  /** This page's own structured-data nodes; the person and website are added to every page. */
   jsonLd?: object[];
 }
 
-const { title, description = defaultDescription, path, type = 'website', draft = false, jsonLd = [] } = Astro.props;
+const { title = pages.home.title, description = pages.home.description, path, type = 'website', noindex = false, jsonLd = [] } = Astro.props;
 
-const shareTitle = title ?? `${site.name} | ${site.role}`;
-const documentTitle = title ? `${title} | ${site.name}` : shareTitle;
-const canonical = `${siteUrl}${path}`;
-const image = `${siteUrl}${shareImage.path}`;
+const canonical = path ? absolute(path) : undefined;
+const image = absolute(shareImage.path);
 ---
 
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#bfe8dc" />
-    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
-    <title>{documentTitle}</title>
+    <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="author" href={siteUrl} />
-    <meta name="author" content={site.name} />
-    <meta name="creator" content={site.name} />
     {
-      draft ? (
+      noindex ? (
         <meta name="robots" content="noindex, follow" />
       ) : (
-        <>
-          <meta name="robots" content="index, follow" />
-          <meta name="googlebot" content="max-image-preview:large, max-snippet:-1" />
-        </>
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
       )
     }
-    <link rel="canonical" href={canonical} />
-    <meta property="og:title" content={shareTitle} />
+    {canonical ? <link rel="canonical" href={canonical} /> : null}
+    <meta name="theme-color" content="#bfe8dc" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <meta name="author" content={site.name} />
+    <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {canonical ? <meta property="og:url" content={canonical} /> : null}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:type" content={type} />
+    {
+      type === 'profile' ? (
+        <>
+          <meta property="profile:first_name" content={site.name.split(' ')[0]} />
+          <meta property="profile:last_name" content={site.name.split(' ').slice(1).join(' ')} />
+        </>
+      ) : null
+    }
     <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content={String(shareImage.width)} />
     <meta property="og:image:height" content={String(shareImage.height)} />
     <meta property="og:image:alt" content={shareImage.alt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={shareTitle} />
+    <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content={shareImage.alt} />
   </head>
   <body>
     <slot />
-    {jsonLd.length > 0 ? <JsonLd data={jsonLd} /> : null}
-    <JsonLd data={[personSchema, websiteSchema]} />
+    <JsonLd data={graph(jsonLd)} />
   </body>
 </html>

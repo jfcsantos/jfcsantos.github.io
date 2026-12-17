@@ -161,7 +161,8 @@ const hit = steps.items.findIndex((item) => item.outcome === 'hit');
     border-style: dashed;
     border-color: color-mix(in oklab, var(--ink-now) 45%, transparent);
     background: transparent;
-    color: color-mix(in oklab, var(--ink-now) 60%, transparent);
+    /* Quieter than the stages that ran, but still 4.5:1 on the card. */
+    color: color-mix(in oklab, var(--ink-now) 68%, transparent);
   }
   .is-skipped::before {
     border-style: dashed;

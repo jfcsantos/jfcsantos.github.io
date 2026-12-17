@@ -35,8 +35,6 @@ const monthNames = [
   'December'
 ];
 
-const monthLabel = (value: string) => `${monthNames[Number(value.slice(5, 7)) - 1]} ${value.slice(0, 4)}`;
-
 /** Every entry, newest first. */
 export async function getWork(): Promise<WorkEntry[]> {
   return (await getCollection('work')).sort((a, b) => b.data.start.localeCompare(a.data.start));
@@ -56,8 +54,8 @@ export async function getSelectedWork(): Promise<WorkEntry[]> {
 export const hasPage = (entry: WorkEntry) => Boolean(entry.body?.trim());
 
 /**
- * A case study that is ready to be linked: it has a page and is no longer a draft. Draft pages are still built at
- * their URL, but nothing links to them; removing `draft: true` brings the links back one entry at a time.
+ * A case study that is ready to be linked: it has a page and is no longer a draft. Draft pages are built only in
+ * development (`src/lib/drafts.ts`); removing `draft: true` publishes the page and brings its links back.
  */
 export const isPublished = (entry: WorkEntry) => hasPage(entry) && !entry.data.draft;
 
@@ -84,9 +82,18 @@ export const shot = ({ data }: WorkEntry) => ({
   steps: data.steps
 });
 
-/** "January 2024 - April 2025", as on /work/. */
-export const monthRange = ({ data }: WorkEntry) =>
-  `${monthLabel(data.start)} - ${data.end ? monthLabel(data.end) : 'now'}`;
+const shortMonth = (value: string) => `${monthNames[Number(value.slice(5, 7)) - 1].slice(0, 3)} ${value.slice(0, 4)}`;
+
+/** "Apr 2022" to "Apr 2025", for the whole of a span of entries at one employer ("Present" while it goes on). */
+export function shortRange(entries: WorkEntry[]) {
+  const start = entries.map(({ data }) => data.start).sort()[0];
+  const open = entries.some(({ data }) => !data.end);
+  const end = entries.map(({ data }) => data.end ?? '').sort().at(-1) ?? '';
+  return {
+    start: { value: start, label: shortMonth(start) },
+    end: open ? undefined : { value: end, label: shortMonth(end) }
+  };
+}
 
 /** "2024 to 2025" with `separator` ' to ', or a single year when it starts and ends in the same one. */
 export function yearRange({ data }: WorkEntry, separator: string) {

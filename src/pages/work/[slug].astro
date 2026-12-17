@@ -9,14 +9,16 @@ import SideRail from '@/components/SideRail.astro';
 import TopBand from '@/components/TopBand.astro';
 import Base from '@/layouts/Base.astro';
 import { site } from '@/content/data';
-import { articleSchema, breadcrumbSchema } from '@/lib/seo';
-import { entryName, getSelectedWork, getWork, hasPage, shot, workPath, yearRange, type WorkEntry } from '@/lib/work';
+import { showDrafts } from '@/lib/drafts';
+import { articleSchema, breadcrumbSchema, pageTitle, webPage } from '@/lib/seo';
+import { entryName, getSelectedWork, getWork, hasPage, isPublished, shot, workPath, yearRange, type WorkEntry } from '@/lib/work';
 
 export const getStaticPaths = (async () => {
   // "Next case study" follows the home page's order, then any other case studies newest first.
   const selected = await getSelectedWork();
   const rest = (await getWork()).filter((entry) => !selected.some((item) => item.id === entry.id));
-  const pages = [...selected, ...rest].filter(hasPage);
+  // Drafts are built only in development: a production build has no page for them at all.
+  const pages = [...selected, ...rest].filter((entry) => (showDrafts ? hasPage(entry) : isPublished(entry)));
   return pages.map((entry, index) => ({
     params: { slug: entry.id },
     props: { entry, next: pages[(index + 1) % pages.length] }
@@ -46,12 +48,13 @@ const facts = [
 ---
 
 <Base
-  title={title}
+  title={pageTitle(title)}
   description={description}
   path={path}
   type="article"
-  draft={data.draft}
+  noindex={data.draft}
   jsonLd={[
+    webPage('WebPage', { path, name: title, description, breadcrumb: true }),
     articleSchema({ title, description: data.summary, path }),
     breadcrumbSchema([
       { name: 'Home', path: '/' },

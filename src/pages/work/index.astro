@@ -1,97 +1,743 @@
 ---
-import ContactFooter from '@/components/ContactFooter.astro';
-import Crumbs from '@/components/Crumbs.astro';
+/**
+ * Work history: every role, newest first, set as a reading page rather than a ride. Employers are grouped, so Automattic
+ * holds two roles; each role is a short scope paragraph, a few bullets, a plain technology line and a link back to its
+ * project on the home page. Short earlier roles are listed compactly at the end. The fields behind it are documented in
+ * `src/content.config.ts`; the entries are `src/content/work/*.mdx`.
+ */
 import Icon from '@/components/Icon.astro';
-import SideRail from '@/components/SideRail.astro';
-import TopBand from '@/components/TopBand.astro';
-import { site } from '@/content/data';
+import Menu from '@/components/Menu.astro';
+import ParkedBike from '@/components/ParkedBike.astro';
+import { careerStart, careerYears, site, social } from '@/content/data';
 import Base from '@/layouts/Base.astro';
-import { breadcrumbSchema } from '@/lib/seo';
-import { getWork, isPublished, monthRange, workPath, type WorkEntry } from '@/lib/work';
+import { breadcrumbSchema, pages, webPage } from '@/lib/seo';
+import { getWork, shortRange, type WorkEntry } from '@/lib/work';
 
-const description =
-  'Work history of João Santos, Senior Product Engineer: every role since 2013, newest first. Maio Labs, Offline Rituals, Automattic (Day One, Tumblr), Carlsberg Group, Bynder, Cancer Research UK and earlier roles, with dates, responsibilities and results.';
+const linkedin = social.find((item) => item.key === 'linkedin')!;
 
-// Entries come newest first, so each company appears where its latest role starts.
-const companies = new Map<string, WorkEntry[]>();
-for (const entry of await getWork()) {
-  companies.set(entry.data.company, [...(companies.get(entry.data.company) ?? []), entry]);
+/** Entries newest first, grouped by employer in the order each employer's latest role starts. */
+function byEmployer(entries: WorkEntry[]) {
+  const groups = new Map<string, WorkEntry[]>();
+  for (const entry of entries) groups.set(entry.data.company, [...(groups.get(entry.data.company) ?? []), entry]);
+  return [...groups].map(([company, roles]) => ({
+    company,
+    roles,
+    slug: roles[0].id,
+    dates: shortRange(roles)
+  }));
 }
+
+const work = await getWork();
+const recent = byEmployer(work.filter((entry) => !entry.data.earlier));
+const earlier = byEmployer(work.filter((entry) => entry.data.earlier));
 ---
 
 <Base
-  title="Work history"
-  description={description}
+  title={pages.work.title}
+  description={pages.work.description}
   path="/work/"
   jsonLd={[
+    webPage('WebPage', { path: '/work/', name: pages.work.title, description: pages.work.description, breadcrumb: true }),
     breadcrumbSchema([
       { name: 'Home', path: '/' },
       { name: 'Work history', path: '/work/' }
     ])
   ]}
 >
-  <TopBand />
-  <main>
-    <header class="page-head t-navy">
-      <SideRail />
-      <Crumbs trail={[{ label: 'Home', url: '/' }, { label: 'Work history' }]} />
-      <h1>Work history</h1>
-      <p class="page-head__summary">
-        Every role since 2013, newest first. The short version is my <a href={site.resume}>CV (PDF)</a>.
-      </p>
-    </header>
-    <div class="page-body page-body--list">
-      {
-        [...companies].map(([company, entries]) => {
-          const url = entries.find((entry) => entry.data.companyUrl)?.data.companyUrl;
-          return (
-            <section class="block">
-              <h2>
-                {url ? (
-                  <a href={url} target="_blank" rel="noreferrer">
-                    {company}
-                  </a>
-                ) : (
-                  company
-                )}
-              </h2>
-              <div>
-                {entries.map((entry) => (
-                  <div class="role">
-                    <div class="role__body">
-                      <h3>{entry.data.title}</h3>
-                      <div class="role__when">{monthRange(entry)}</div>
-                      <div set:html={entry.data.introHtml} />
-                      <div class="chips">
-                        {entry.data.categories.map((category) => (
-                          <span>{category}</span>
-                        ))}
-                      </div>
-                      {isPublished(entry) ? (
-                        <a class="more-link" href={workPath(entry)}>
-                          View case study<span class="sr-only">: {entry.data.name ?? entry.data.company}</span>
-                          <Icon name="arrow" />
-                        </a>
-                      ) : null}
-                    </div>
-                    {entry.data.image ? (
-                      <img
-                        class="role__shot"
-                        src={entry.data.image}
-                        alt={entry.data.imageAlt ?? `${entry.data.name ?? entry.data.company} screenshot`}
-                        loading="lazy"
-                        decoding="async"
-                        style={`object-position: ${entry.data.focus ?? 'top'}`}
-                      />
-                    ) : null}
+  <div class="wh">
+    <Menu />
+    <div class="wh__wrap">
+      <header class="wh__head">
+        <a class="wh__name site-name" href="/">{site.name}</a>
+        <a class="wh__back" href="/">
+          <Icon name="arrow" size={18} />
+          Back to portfolio
+        </a>
+        <h1>Work history</h1>
+        <div class="wh__line">
+          <p class="wh__sub">{careerYears} years in software engineering<span class="wh__sep"> · </span><span class="wh__since">{careerStart}–present</span></p>
+          <p class="wh__actions">
+            <a href={site.resume} download>
+              Download CV<span class="sr-only"> (PDF)</span>
+              <Icon name="arrow" size={18} />
+            </a>
+            <a href={linkedin.url} target="_blank" rel="noreferrer">
+              LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+              <Icon name="external" size={18} />
+            </a>
+          </p>
+        </div>
+        <ParkedBike class="wh__bike" />
+      </header>
+
+      <main>
+        {
+          recent.map(({ company, roles, slug, dates }) => {
+            const kind = roles.find((entry) => entry.data.employment)?.data.employment;
+            const several = roles.length > 1;
+            return (
+              <section class="job" aria-labelledby={`job-${slug}`}>
+                <div class="job__who">
+                  <h2 id={`job-${slug}`}>{company}</h2>
+                  <p class="job__dates">
+                    <time datetime={dates.start.value}>{dates.start.label}</time>
+                    {' – '}
+                    {dates.end ? <time datetime={dates.end.value}>{dates.end.label}</time> : 'Present'}
+                  </p>
+                  {kind ? <p class="job__kind">{kind}</p> : null}
+                </div>
+                <div class="job__roles">
+                  {roles.map((entry) => {
+                    const { data } = entry;
+                    return (
+                      <article class="role">
+                        <h3>{data.position ?? data.title}</h3>
+                        {several && !data.positionDates ? (
+                          <p class="role__dates">
+                            <time datetime={data.start}>{shortRange([entry]).start.label}</time>
+                            {' – '}
+                            {data.end ? <time datetime={data.end}>{shortRange([entry]).end?.label}</time> : 'Present'}
+                          </p>
+                        ) : null}
+                        {data.positionDates ? <p class="role__dates">{data.positionDates}</p> : null}
+                        {data.previously ? <p class="role__previously">Previously {data.previously}</p> : null}
+                        <div class="role__body" set:html={data.introHtml} />
+                        <ul class="stack" aria-label="Technologies">
+                          {data.categories.map((name) => (
+                            <li>{name}</li>
+                          ))}
+                        </ul>
+                        {data.projectName ? (
+                          <a class="role__project" href={`/#${entry.id}`}>
+                            View {data.projectName} project
+                            <Icon name="arrow" size={16} />
+                          </a>
+                        ) : null}
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })
+        }
+
+        <section class="earlier" aria-labelledby="earlier-title">
+          <h2 id="earlier-title">Earlier experience</h2>
+          {
+            earlier.map(({ company, roles, dates }) =>
+              roles.map((entry) => (
+                <article class="early">
+                  <div class="early__who">
+                    <h3>{company}</h3>
+                    <p class="job__dates">
+                      <time datetime={dates.start.value}>{dates.start.label}</time>
+                      {' – '}
+                      {dates.end ? <time datetime={dates.end.value}>{dates.end.label}</time> : 'Present'}
+                    </p>
                   </div>
-                ))}
-              </div>
-            </section>
-          );
-        })
-      }
+                  <div class="early__what">
+                    <p class="early__role">{entry.data.position ?? entry.data.title}</p>
+                    <div set:html={entry.data.introHtml} />
+                  </div>
+                </article>
+              ))
+            )
+          }
+        </section>
+      </main>
     </div>
-  </main>
-  <ContactFooter />
+
+    <footer class="close">
+      <svg class="close__moon" viewBox="0 0 110 110" aria-hidden="true" focusable="false">
+        <path d="M78 8 A50 50 0 1 0 102 72 A40 40 0 1 1 78 8 Z" fill="#f2f7f6"></path>
+      </svg>
+      <span class="close__star close__star--a" aria-hidden="true"></span>
+      <span class="close__star close__star--b" aria-hidden="true"></span>
+      <span class="close__star close__star--c" aria-hidden="true"></span>
+      <div class="wh__wrap close__body">
+        <h2>Let's talk.</h2>
+        <p>I'm open to Senior and Staff Product Engineer roles, permanent or contract.</p>
+        <a class="close__email" href={`mailto:${site.email}`}>{site.email}</a>
+        <p class="close__links">
+          <a href={linkedin.url} target="_blank" rel="noreferrer">
+            LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+            <Icon name="external" size={18} />
+          </a>
+          <a href={site.resume} download>
+            Download CV<span class="sr-only"> (PDF)</span>
+            <Icon name="arrow" size={18} />
+          </a>
+          <a href="/">
+            Back to portfolio
+            <Icon name="arrow" size={18} />
+          </a>
+        </p>
+      </div>
+    </footer>
+  </div>
 </Base>
+
+<style>
+  :global(body:has(.wh)) {
+    background: #f3f9f7;
+  }
+
+  .wh {
+    --ink: var(--navy);
+    --sub: #46606b;
+    --line: color-mix(in oklab, var(--navy) 16%, transparent);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --gap: clamp(32px, 4vw, 56px);
+    color: var(--navy);
+  }
+  .wh__wrap {
+    width: min(100%, calc(1120px + 2 * var(--pad)));
+    margin-inline: auto;
+    padding-inline: var(--pad);
+  }
+  .wh :focus-visible {
+    outline: 3px solid var(--navy);
+    outline-offset: 4px;
+    border-radius: 4px;
+    box-shadow: 0 0 0 7px #ff7f6b66;
+  }
+  .wh a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .wh a:hover {
+    text-decoration-thickness: 1px;
+  }
+  /* Inline arrows move a little on hover, the way the home page's links do. */
+  .wh a :global(svg) {
+    flex: none;
+    transition: transform 0.3s var(--ease);
+  }
+
+  /* The header: a quiet title, one supporting line and two text actions, with the parked bicycle off to the right. */
+  .wh__head {
+    position: relative;
+    padding-top: 0;
+    padding-bottom: 28px;
+  }
+  .wh__name {
+    display: inline-flex;
+    margin-top: 22px;
+    font-size: 20px;
+    line-height: normal;
+  }
+  .wh__back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    min-height: 44px;
+    margin-top: 4px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--sub);
+    text-decoration: none;
+  }
+  .wh__back :global(svg) {
+    transform: rotate(180deg);
+  }
+  .wh__back:hover {
+    color: var(--navy);
+    text-decoration: underline;
+  }
+  .wh__back:hover :global(svg) {
+    transform: rotate(180deg) translateX(4px);
+  }
+  .wh h1 {
+    margin-top: 6px;
+    font-size: clamp(44px, 5.6vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .wh__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 36px;
+    margin-top: 12px;
+  }
+  .wh__sub {
+    font-size: 18px;
+    color: var(--sub);
+  }
+  .wh__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+  }
+  .wh__actions a,
+  .close__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .wh__actions a:hover,
+  .close__links a:hover {
+    text-decoration: underline;
+  }
+  .wh__actions a:first-child :global(svg),
+  .close__links a:nth-child(2) :global(svg) {
+    transform: rotate(90deg);
+  }
+  .wh__actions a:first-child:hover :global(svg),
+  .close__links a:nth-child(2):hover :global(svg) {
+    transform: rotate(90deg) translateX(3px);
+  }
+  .wh :global(.wh__bike) {
+    position: absolute;
+    right: var(--pad);
+    bottom: 18px;
+    width: 200px;
+    height: auto;
+  }
+
+  /* An employer: who and when on the left, what I did on the right, a hairline above. */
+  .job,
+  .early {
+    display: grid;
+    grid-template-columns: minmax(0, 28fr) minmax(0, 72fr);
+    column-gap: var(--gap);
+    border-top: 1px solid var(--line);
+  }
+  .job {
+    padding-block: 44px 52px;
+  }
+  .job__who h2 {
+    font-size: 30px;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .job__dates,
+  .role__dates {
+    margin-top: 8px;
+    font-size: 16px;
+    color: var(--sub);
+    font-variant-numeric: tabular-nums;
+  }
+  .job__kind {
+    margin-top: 2px;
+    font-size: 16px;
+    color: var(--sub);
+  }
+  .job__roles {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+  .role + .role {
+    padding-top: 36px;
+    border-top: 1px solid color-mix(in oklab, var(--navy) 9%, transparent);
+  }
+  .role h3 {
+    font-size: 23px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .role__dates {
+    margin-top: 4px;
+  }
+  .role__previously {
+    margin-top: 2px;
+    font-size: 16px;
+    color: var(--sub);
+  }
+  .role__body {
+    max-width: 60ch;
+    margin-top: 14px;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  .role__body :global(p) {
+    text-wrap: pretty;
+  }
+  .role__body :global(strong),
+  .early__what :global(strong) {
+    font-weight: 600;
+  }
+  .role__body :global(ul) {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .role__body :global(li) {
+    position: relative;
+    padding-left: 22px;
+    text-wrap: pretty;
+  }
+  .role__body :global(li)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.78em;
+    width: 11px;
+    height: 1.5px;
+    background: var(--coral);
+  }
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    max-width: 60ch;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--sub);
+  }
+  /* The dot ends each line rather than starting the next. */
+  .stack li:not(:last-child)::after {
+    content: '·';
+    content: '·' / '';
+    margin-inline: 0.55em;
+  }
+  .wh__since {
+    white-space: nowrap;
+  }
+  .role__project {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 4px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .role__project:hover {
+    text-decoration: underline;
+  }
+  .role__project:hover :global(svg) {
+    transform: translateX(4px);
+  }
+
+  /* Earlier experience: the same grid at a lower volume. */
+  .earlier {
+    padding-top: 12px;
+  }
+  .earlier h2 {
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--sub);
+  }
+  .early {
+    padding-block: 22px;
+    border-top: 1px solid color-mix(in oklab, var(--navy) 9%, transparent);
+  }
+  .early:first-of-type {
+    margin-top: 16px;
+  }
+  .early h3 {
+    font-size: 20px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .early .job__dates {
+    margin-top: 4px;
+    font-size: 15px;
+  }
+  .early__role {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .early__what :global(p:not(.early__role)) {
+    max-width: 62ch;
+    margin-top: 4px;
+    font-size: 16.5px;
+    line-height: 1.5;
+    color: color-mix(in oklab, var(--navy) 86%, white);
+    text-wrap: pretty;
+  }
+
+  /* The close: the evening from the home page, kept short. */
+  .close {
+    position: relative;
+    margin-top: 72px;
+    overflow: hidden;
+    background: var(--navy);
+    color: #f2f7f6;
+  }
+  .close__body {
+    position: relative;
+    padding-block: 88px 72px;
+  }
+  .close h2 {
+    font-size: clamp(44px, 6vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .close__body > p:first-of-type {
+    max-width: 34ch;
+    margin-top: 18px;
+    font-size: 19px;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+  .close__email {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    margin-top: 24px;
+    padding: 0 26px;
+    border-radius: 26px;
+    background: var(--coral);
+    color: var(--navy);
+    font-size: 19px;
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: transform 0.3s var(--ease);
+  }
+  .close__email:hover {
+    transform: translateY(-2px);
+  }
+  .close__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    margin-top: 20px;
+  }
+  .close a:focus-visible {
+    outline-color: #f2f7f6;
+  }
+  .close__links a:last-child :global(svg) {
+    transform: rotate(-90deg);
+  }
+  .close__links a:last-child:hover :global(svg) {
+    transform: rotate(-90deg) translateX(3px);
+  }
+  .close__moon {
+    position: absolute;
+    right: max(var(--pad), calc((100% - 1120px) / 2));
+    top: 56px;
+    width: 84px;
+    height: 84px;
+  }
+  .close__star {
+    position: absolute;
+    border-radius: 50%;
+    background: #f2f7f6;
+  }
+  .close__star--a {
+    right: 22%;
+    top: 40px;
+    width: 4px;
+    height: 4px;
+    opacity: 0.7;
+  }
+  .close__star--b {
+    right: 10%;
+    top: 168px;
+    width: 6px;
+    height: 6px;
+    opacity: 0.5;
+  }
+  .close__star--c {
+    right: 30%;
+    top: 130px;
+    width: 3px;
+    height: 3px;
+    opacity: 0.6;
+  }
+
+  /* Where the line of text and the actions would reach the parked bicycle, the actions go under it. */
+  @media (max-width: 1179px) {
+    .wh__line {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+  }
+  @media (max-width: 1023px) {
+    .wh :global(.wh__bike) {
+      width: 150px;
+    }
+  }
+  @media (max-width: 759px) {
+    .wh__wrap {
+      padding-inline: 22px;
+    }
+    .wh__head {
+      padding-bottom: 20px;
+    }
+    .wh :global(.wh__bike) {
+      display: none;
+    }
+    .wh h1 {
+      font-size: clamp(40px, 11.8vw, 46px);
+    }
+    .wh__line {
+      margin-top: 10px;
+    }
+    .role__body,
+    .stack {
+      max-width: 60ch;
+    }
+    /* Two short lines rather than one that breaks after its dot. */
+    .wh__sub {
+      font-size: 16.5px;
+    }
+    .wh__sep {
+      display: none;
+    }
+    .wh__since {
+      display: block;
+    }
+    .job,
+    .early {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .job {
+      padding-block: 28px 30px;
+    }
+    .job__who {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 12px;
+      margin-bottom: 18px;
+    }
+    .job__who h2 {
+      flex-basis: 100%;
+      font-size: 27px;
+    }
+    .job__dates,
+    .job__kind,
+    .role__dates {
+      margin-top: 6px;
+      font-size: 15px;
+    }
+    .job__kind::before {
+      content: '·';
+      margin-right: 12px;
+    }
+    .job__roles {
+      gap: 28px;
+    }
+    .role + .role {
+      padding-top: 26px;
+    }
+    .role h3 {
+      font-size: 19px;
+    }
+    .role__body {
+      margin-top: 10px;
+      font-size: 16.5px;
+      line-height: 1.5;
+    }
+    .role__body :global(ul) {
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .role__body :global(li) {
+      padding-left: 18px;
+    }
+    .role__body :global(li)::before {
+      width: 9px;
+    }
+    .stack {
+      margin-top: 12px;
+      font-size: 14.5px;
+    }
+    .role__project {
+      margin-top: 0;
+    }
+    .early {
+      padding-block: 20px;
+    }
+    .early__who {
+      margin-bottom: 8px;
+    }
+    .early h3 {
+      font-size: 19px;
+    }
+    .earlier h2 {
+      padding-top: 32px;
+    }
+    .close {
+      margin-top: 48px;
+    }
+    .close__body {
+      padding-block: 64px 48px;
+    }
+    .close__moon {
+      width: 56px;
+      height: 56px;
+      top: 28px;
+      right: 22px;
+    }
+    .close__star--b,
+    .close__star--c {
+      display: none;
+    }
+    .close__email {
+      font-size: 17px;
+      padding: 0 22px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wh *,
+    .wh *::before {
+      transition: none !important;
+    }
+  }
+
+  /* On paper: the history alone, in black on white. */
+  @media print {
+    :global(body:has(.wh)) {
+      background: #fff;
+    }
+    :global(.menu-button),
+    :global(.menu),
+    .wh :global(.wh__bike),
+    .wh__back,
+    .close__moon,
+    .close__star,
+    .close__links {
+      display: none !important;
+    }
+    .wh__wrap {
+      width: 100%;
+      padding-inline: 0;
+    }
+    .job,
+    .early,
+    .role {
+      break-inside: avoid;
+    }
+    .close {
+      margin-top: 24px;
+      background: none;
+      color: var(--navy);
+    }
+    .close__body {
+      padding-block: 24px 0;
+    }
+    .close__email {
+      padding: 0;
+      background: none;
+      border-radius: 0;
+      min-height: 0;
+    }
+  }
+</style>

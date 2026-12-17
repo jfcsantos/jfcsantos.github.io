@@ -4,24 +4,28 @@ title: "Software & AI Engineer (contract)"
 start: "2026-04"
 end: "2026-08"
 categories:
-  - "React 19"
-  - "Bun and Elysia.js"
+  - "React"
+  - "TypeScript"
+  - "Bun"
+  - "Elysia.js"
+  - "Drizzle ORM"
   - "PostgreSQL"
-  - "AI agents and tools"
-  - "AWS and Terraform"
-introHtml: "<p>Contract, frontend-led full-stack work on a multi-tenant healthcare platform for clinics, covering client management, scheduling, session tracking, treatment plans and invoicing. The in-app AI assistant reached client testing as an MVP.</p><ul><li>Designed the platform's role-based access control, enforced on both the API routes and the UI.</li><li>Built the assistant's agent harness and 22 tools, each with its own PII check. Client data and the inference layer ran on the client's own servers.</li><li>Replaced embedding-based screen navigation with a deterministic resolver that calls the language model only when an exact path, a cache and keyword matching all miss. It covered 67 screens in English and Portuguese, by text or voice.</li><li>Connected the assistant to the retrieval pipeline my colleagues built.</li></ul>"
+position: "Software & AI Engineer"
+employment: "Contract"
+projectName: "Maio Labs"
+introHtml: "<p>I built the React and TypeScript frontend, the Elysia.js backend running on Bun, and the PostgreSQL data layer for a multi-tenant healthcare platform for clinics. The in-app AI assistant reached client testing as an MVP.</p><ul><li>Designed and implemented role-based access control with five predefined roles.</li><li>Built the assistant's agent harness and 22 tools, supporting voice transcription, questions grounded in client data and consultation history, and automated client and consultation briefings.</li><li>Replaced embedding-based navigation with a deterministic resolver across 67 screens, using the language model as a fallback.</li><li>Integrated the assistant with a retrieval pipeline built by colleagues.</li></ul>"
 summary: "A multi-tenant healthcare platform for clinics. I designed its access control and built the tools behind its AI assistant, which finds screens predictably and calls the language model only when it has to."
 name: "AI assistant for clinics"
 tagline: "Knowing when to use AI"
 blurb:
-  - "I designed the platform's access controls and built 22 tools for an AI assistant, each with a check for personal data."
-  - "I replaced embedding-based navigation with a more predictable routing system that only calls the language model when simpler methods fail."
-detail: "The assistant could navigate 67 screens in English and Portuguese, by text or voice. The platform reached client testing."
+  - "I built the frontend, backend and access controls for a multi-tenant healthcare platform, along with an AI assistant that answers questions about clients and prepares consultation briefings."
+  - "For navigation, I replaced embedding-based search with a routing system that calls the language model only when simpler methods fail."
+detail: "22 tools. 67 screens. English and Portuguese, by text or voice."
 tags:
   - "React"
+  - "TypeScript"
   - "Bun"
   - "PostgreSQL"
-  - "AI agents"
 visual: "diagram"
 stack: "React 19, Bun, Elysia.js, Drizzle ORM, PostgreSQL 16, model APIs"
 team: "Maio Labs product team, as a contract engineer"
@@ -74,7 +78,7 @@ I designed the platform's role-based access control:
 
 <Section title="The assistant's tools">
 
-I built the assistant's agent harness and its 22 tools: 21 read-only and one for navigation. Each tool has its own PII check. Admins and managers see every client's personal details, everyone else only their own clients'. Personal data went only to local inference.
+I built the assistant's agent harness and its 22 tools: 21 read-only and one for navigation. They transcribe voice input, answer questions grounded in client data and consultation history, and generate consultation and client briefings. Each tool has its own PII check. Admins and managers see every client's personal details, everyone else only their own clients'. Personal data went only to local inference.
 
 </Section>
 

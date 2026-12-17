@@ -1,10 +1,21 @@
 /**
  * The road on the home page: one SVG path laid out from the sections' real positions, and a cyclist who rides it as the
- * page scrolls. The 2D cyclist is the baseline; where WebGL works and motion is allowed, `bike3d.ts` takes over.
+ * page scrolls. The cyclist is the 3D bike from `bike3d.ts`. Until it is ready, and wherever motion is off, a picture of
+ * its first frame (`public/models/rider-poster.webp`) stands in at the same place and size, so nothing changes style
+ * when it arrives. Only where WebGL fails altogether is the simple 2D cyclist drawn.
+ *
+ * To redraw the picture after changing `rider.glb`: render `createBike(canvas, url)` at `resize(240, 64)` with a device
+ * pixel ratio of 2, `render({ heading: 0, bank: 0, distance: 0, crank: 0, night: 0, speed: 0, time: 0, look: 0 })`,
+ * and save the canvas as a 480 × 480 WebP with alpha.
  */
 import type { Bike } from './bike3d';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** Screen pixels per unit of the 3D scene: the rider is drawn smaller on a phone. */
+const PIXELS_PER_UNIT = { desktop: 64, mobile: 34 };
+/** The rider-poster picture covers 240px at the desktop scale. */
+const POSTER_UNITS = 240 / PIXELS_PER_UNIT.desktop;
 
 /** Sky colours, each pinned to a point inside a section so night falls on the last two projects and what follows. */
 const sky = (nightFrom: number): [colour: string, section: number, within: number][] => [
@@ -54,6 +65,7 @@ export function startRide(root: HTMLElement) {
   const spokes = [...root.querySelectorAll<SVGGElement>('[data-ride-spokes]')];
   const finish = q<SVGSVGElement>('[data-ride-finish]');
   const canvas = q<HTMLCanvasElement>('[data-ride-bike]');
+  const poster = q<HTMLImageElement>('[data-ride-poster]');
   const hero = q<HTMLElement>('[data-ride-hero]');
   const hello = q<HTMLElement>('[data-ride-hello]');
   const stops = [...root.querySelectorAll<HTMLElement>('[data-ride-stop]')];
@@ -67,6 +79,8 @@ export function startRide(root: HTMLElement) {
     // Storage blocked: calm mode still works for this visit.
   }
   const still = () => reduced.matches || calm;
+  // Start fetching the 3D renderer now: it is a separate chunk, and the wait is mostly network.
+  if (!still()) import('./bike3d').catch(() => {});
 
   // Lengths along the road come from a path that is in the document (Safari measures detached paths as 0) but unpainted.
   const measure = document.createElementNS(SVG_NS, 'path');
@@ -92,6 +106,10 @@ export function startRide(root: HTMLElement) {
   let raf = 0;
   let bike: Bike | null = null;
   let bikeSize = 0;
+  let posterSize = 0;
+  let posterReady = false;
+  /** Set when the 3D rider cannot be drawn, so the simple 2D one is shown instead. */
+  let fallback2d = false;
 
   function layout() {
     const W = root.clientWidth;
@@ -209,6 +227,21 @@ export function startRide(root: HTMLElement) {
     };
     if (!last) cur = target(geo);
     sizeBike();
+    sizePoster();
+  }
+
+  function sizePoster() {
+    if (!geo) return;
+    const size = POSTER_UNITS * (geo.mobile ? PIXELS_PER_UNIT.mobile : PIXELS_PER_UNIT.desktop);
+    if (size === posterSize) return;
+    posterSize = size;
+    poster.style.width = `${size}px`;
+    poster.style.height = `${size}px`;
+  }
+
+  function setFallback(on: boolean) {
+    fallback2d = on;
+    root.classList.toggle('is-2d', on);
   }
 
   function target(g: Geometry) {
@@ -300,6 +333,14 @@ export function startRide(root: HTMLElement) {
       bike.render({ heading: forward + Math.PI * back, bank, distance: odo, crank, night, speed, time: performance.now() / 1000, look });
       return;
     }
+    if (!fallback2d) {
+      // The picture is the rider heading right on a straight, by day: shown only while he is, and only once decoded.
+      const onStart = posterReady && dir > 0 && dx > 0.5 && Math.abs(dy) < 0.5 && cur < geo.entries[1];
+      poster.hidden = !onStart;
+      if (onStart) poster.style.transform = `translate(${p.x - posterSize / 2}px, ${p.y - posterSize / 2}px)`;
+      return;
+    }
+    poster.hidden = true;
     rider.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${roll}deg) scale(${face * geo.scale}, ${geo.scale}) translate(-50px, -82px)`;
     const wheel = (odo / 18) * (180 / Math.PI);
     spokes.forEach((group) => group.setAttribute('transform', `rotate(${wheel} ${group.dataset.rideSpokes} 62)`));
@@ -321,7 +362,8 @@ export function startRide(root: HTMLElement) {
     const goal = target(geo);
     const before = cur;
     // Scrolling back sends him back up the road; a few pixels of jitter don't turn him round.
-    if (goal - cur > 1) dir = 1;
+    // Kept still (calm mode, reduced motion), he is parked at the start facing forwards, whichever way the page scrolled.
+    if (still() || goal - cur > 1) dir = 1;
     else if (goal - cur < -1) dir = -1;
     // Ease toward the scroll position, so a fast flick still reads as a ride.
     cur += (goal - cur) * (still() ? 1 : 1 - Math.pow(1 - 0.12, dt / 16.7));
@@ -365,34 +407,44 @@ export function startRide(root: HTMLElement) {
     bikeSize = size;
     canvas.style.width = `${size}px`;
     canvas.style.height = `${size}px`;
-    bike.resize(size, geo.mobile ? 34 : 64);
+    bike.resize(size, geo.mobile ? PIXELS_PER_UNIT.mobile : PIXELS_PER_UNIT.desktop);
   }
 
-  /** Swap in the 3D bike once the page is idle, where WebGL works and motion is allowed. */
+  /** Draw the 3D bike over the picture of it, once the page is up, where WebGL works and motion is allowed. */
   async function loadBike() {
     if (still() || bike) return;
-    // Without WebGL, the renderer throws and the 2D rider stays.
+    setFallback(false);
+    // Without WebGL, the renderer throws and the simple 2D rider is drawn instead.
     try {
       // Dynamic on purpose: Three.js is a separate chunk, fetched only by visitors who will see the 3D bike.
       const { createBike } = await import('./bike3d');
       if (still()) return;
-      bike = await createBike(canvas, '/models/rider.glb');
+      const created = await createBike(canvas, '/models/rider.glb');
+      if (still()) {
+        created.dispose();
+        return;
+      }
+      bike = created;
       canvas.hidden = false;
       root.classList.add('has-3d');
-      canvas.addEventListener('webglcontextlost', dropBike, { once: true });
+      canvas.addEventListener('webglcontextlost', () => dropBike(true), { once: true });
       sizeBike();
+      // He is drawn before the picture goes, in the same frame, so there is never a frame with neither or both.
       draw();
+      poster.hidden = true;
     } catch {
-      dropBike();
+      dropBike(true);
     }
   }
 
-  function dropBike() {
+  /** Stop drawing the 3D bike: `broken` if it failed (the 2D rider takes over), otherwise because motion went off. */
+  function dropBike(broken: boolean) {
     bike?.dispose();
     bike = null;
     bikeSize = 0;
     canvas.hidden = true;
     root.classList.remove('has-3d');
+    setFallback(broken);
     draw();
   }
 
@@ -414,7 +466,7 @@ export function startRide(root: HTMLElement) {
       // Storage blocked: the choice lasts for this visit.
     }
     applyCalm();
-    if (still()) dropBike();
+    if (still()) dropBike(false);
     else loadBike();
     relayout();
   });
@@ -467,7 +519,7 @@ export function startRide(root: HTMLElement) {
   addEventListener('resize', relayout);
   reduced.addEventListener('change', () => {
     applyCalm();
-    if (still()) dropBike();
+    if (still()) dropBike(false);
     else loadBike();
     relayout();
   });
@@ -475,6 +527,35 @@ export function startRide(root: HTMLElement) {
   document.fonts.ready.then(relayout);
   relayout();
 
-  const idle = window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 200));
+  // A link to #something is followed before the road is laid out and the font arrives, and both move things: once
+  // they have settled, follow it again, unless the visitor has already taken over the scrolling.
+  let touched = false;
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(type, () => (touched = true), { once: true, passive: true });
+  const loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise((done) => addEventListener('load', done, { once: true }));
+  Promise.all([loaded, document.fonts.ready]).then(() =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (touched || location.hash.length < 2) return;
+        document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'instant' });
+      })
+    )
+  );
+
+  // The picture is a small file in the page itself; decoded, it stands in for the rider.
+  poster.decode().then(
+    () => {
+      posterReady = true;
+      draw();
+    },
+    () => {
+      setFallback(true);
+      draw();
+    }
+  );
+
+  // Starting the 3D rider waits only for the main thread to be free, not for the whole page.
+  // (Safari has no requestIdleCallback.)
+  const idle: (callback: () => void) => void =
+    'requestIdleCallback' in window ? (callback) => requestIdleCallback(callback, { timeout: 400 }) : (callback) => void setTimeout(callback, 200);
   idle(() => loadBike());
 }

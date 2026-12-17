@@ -1,24 +1,30 @@
 ---
-import { getCollection } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
 
 import ContactFooter from '@/components/ContactFooter.astro';
 import Crumbs from '@/components/Crumbs.astro';
 import SideRail from '@/components/SideRail.astro';
 import TopBand from '@/components/TopBand.astro';
 import Base from '@/layouts/Base.astro';
-import { breadcrumbSchema } from '@/lib/seo';
+import { getPosts } from '@/lib/drafts';
+import { breadcrumbSchema, pageTitle, webPage } from '@/lib/seo';
+
+// /posts/, built only once there is a post to list: a rest parameter that is empty, so that it can be left out.
+export const getStaticPaths = (async () => ((await getPosts()).length ? [{ params: { list: undefined } }] : [])) satisfies GetStaticPaths;
 
 const description =
   'Tech posts by João Santos: system design and front-end topics explained with diagrams and demos you can play with.';
 
-const posts = (await getCollection('posts')).sort((a, b) => a.data.order - b.data.order);
+const posts = await getPosts();
 ---
 
 <Base
-  title="Tech posts"
+  title={pageTitle('Tech posts')}
   description={description}
   path="/posts/"
+  noindex={posts.every((post) => post.data.draft)}
   jsonLd={[
+    webPage('CollectionPage', { path: '/posts/', name: 'Tech posts', description, breadcrumb: true }),
     breadcrumbSchema([
       { name: 'Home', path: '/' },
       { name: 'Posts', path: '/posts/' }

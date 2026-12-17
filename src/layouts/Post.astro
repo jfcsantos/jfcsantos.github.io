@@ -6,7 +6,7 @@ import ContactFooter from '@/components/ContactFooter.astro';
 import Crumbs from '@/components/Crumbs.astro';
 import SideRail from '@/components/SideRail.astro';
 import TopBand from '@/components/TopBand.astro';
-import { articleSchema, breadcrumbSchema } from '@/lib/seo';
+import { articleSchema, breadcrumbSchema, pageTitle, webPage } from '@/lib/seo';
 
 import Base from './Base.astro';
 
@@ -22,13 +22,21 @@ const facts = [{ label: 'Topic', value: post.data.topic }, ...post.data.facts];
 ---
 
 <Base
-  title={post.data.title}
+  title={pageTitle(post.data.title)}
   description={post.data.description}
   path={path}
   type="article"
-  draft={post.data.draft}
+  noindex={post.data.draft}
   jsonLd={[
-    articleSchema({ title: post.data.title, description: post.data.summary, path }),
+    webPage('WebPage', { path, name: post.data.title, description: post.data.description, breadcrumb: true }),
+    articleSchema({
+      title: post.data.title,
+      description: post.data.summary,
+      path,
+      topic: post.data.topic,
+      published: post.data.published,
+      updated: post.data.updated
+    }),
     breadcrumbSchema([
       { name: 'Home', path: '/' },
       { name: 'Posts', path: '/posts/' },

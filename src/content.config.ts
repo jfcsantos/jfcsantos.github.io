@@ -11,6 +11,9 @@ const posts = defineCollection({
     description: z.string(),
     order: z.number().int(),
     facts: z.array(z.object({ label: z.string(), value: z.string() })),
+    /** First published and last meaningfully changed, as YYYY-MM-DD: used in structured data and the sitemap only. */
+    published: z.iso.date().optional(),
+    updated: z.iso.date().optional(),
     draft: z.boolean().default(false)
   })
 });
@@ -33,7 +36,20 @@ const work = defineCollection({
       start: month,
       /** Leave out while the role is ongoing. */
       end: month.optional(),
+      /** The technology line on /work/: four to seven names, fewer for older roles, no more than the description needs. */
       categories: z.array(z.string()),
+      /** The role title on /work/. Defaults to `title`, which the case-study page uses as its "Role" fact. */
+      position: z.string().optional(),
+      /** A role held earlier at the same employer, shown as "Previously ...". Never given dates the source lacks. */
+      previously: z.string().optional(),
+      /** When `position` was held, if shorter than the employment: "2018 – Feb 2019". Shown under the role title. */
+      positionDates: z.string().optional(),
+      /** What kind of engagement it was, where not a plain job: "Contract", "Independent product". */
+      employment: z.string().optional(),
+      /** The name in "View ... project", the link from /work/ to this entry's section on the home page. */
+      projectName: z.string().optional(),
+      /** Short earlier roles, listed compactly under "Earlier experience" on /work/. */
+      earlier: z.boolean().default(false),
       introHtml: z.string(),
       /** One line: the header of the entry's own page, its search description and the "Next case study" band. */
       summary: z.string(),

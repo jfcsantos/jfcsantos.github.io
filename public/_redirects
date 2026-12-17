@@ -1,3 +1,8 @@
 # The Ride page became the home page.
 /ride/ / 301
 /ride / 301
+# The old site linked this without a trailing slash: one permanent hop to the canonical URL.
+/work /work/ 301
+# The old contact page is now the home page's contact section.
+/contact /#contact 301
+/contact/ /#contact 301

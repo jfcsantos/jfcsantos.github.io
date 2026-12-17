@@ -1,4 +1,6 @@
 ---
+import type { GetStaticPaths } from 'astro';
+
 import ContactFooter from '@/components/ContactFooter.astro';
 import Crumbs from '@/components/Crumbs.astro';
 import Icon from '@/components/Icon.astro';
@@ -7,17 +9,22 @@ import SideRail from '@/components/SideRail.astro';
 import TopBand from '@/components/TopBand.astro';
 import { tools, toolsDraft } from '@/content/data';
 import Base from '@/layouts/Base.astro';
-import { breadcrumbSchema } from '@/lib/seo';
+import { buildTools } from '@/lib/drafts';
+import { breadcrumbSchema, pageTitle, webPage } from '@/lib/seo';
+
+// /tools/, built only once `toolsDraft` is off (or in development): a route parameter, so that it can be left out.
+export const getStaticPaths = (() => (buildTools ? [{ params: { tools: 'tools' } }] : [])) satisfies GetStaticPaths;
 
 const description = 'Side projects João Santos built for himself and now shares as tools you can open and use.';
 ---
 
 <Base
-  title="Tools"
+  title={pageTitle('Tools')}
   description={description}
   path="/tools/"
-  draft={toolsDraft}
+  noindex={toolsDraft}
   jsonLd={[
+    webPage('CollectionPage', { path: '/tools/', name: 'Tools', description, breadcrumb: true }),
     breadcrumbSchema([
       { name: 'Home', path: '/' },
       { name: 'Tools', path: '/tools/' }

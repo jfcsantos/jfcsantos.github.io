@@ -15,40 +15,23 @@ const { id } = Astro.props;
 ---
 
 {
-  id === 'tumblr' && (
-    <figure class="ride-note" aria-hidden="true">
-      <svg viewBox="0 0 170 100">
-        <path class="ground" d="M0 96 H170" />
-        <rect class="ghost" x="23" y="52" width="140" height="8" rx="4" />
-        <g class="arm">
-          <rect class="card" x="23" y="52" width="140" height="8" rx="4" />
-          <path class="stripes" d="M50 52 h12 v8 h-12 Z M86 52 h12 v8 h-12 Z M122 52 h12 v8 h-12 Z" />
-        </g>
-        <rect class="ink" x="17" y="56" width="12" height="40" rx="2" />
-        <circle class="accent" cx="23" cy="56" r="5" />
-      </svg>
-      <figcaption>The softer wall shipped.</figcaption>
-    </figure>
-  )
-}
-{
   id === 'carlsberg-crm' && (
     <figure class="ride-note release" aria-hidden="true">
       <div class="flow flow--before">
         <span class="flow__tag">Before</span>
         <span class="node"><span class="long">Development</span><span class="short">Dev</span></span>
         <svg class="join" viewBox="0 0 14 10"><path d="M0 5 H12 M8 1 L12 5 L8 9" /></svg>
-        <span class="node node--outside"><span class="long">Third-party vendor</span><span class="short">Vendor</span></span>
+        <span class="node node--outside">Vendor release</span>
         <svg class="join" viewBox="0 0 14 10"><path d="M0 5 H12 M8 1 L12 5 L8 9" /></svg>
-        <span class="node">Release</span>
+        <span class="node"><span class="long">Deployment</span><span class="short">Deploy</span></span>
       </div>
       <div class="flow flow--after">
         <span class="flow__tag">After</span>
         <span class="node"><span class="long">Development</span><span class="short">Dev</span></span>
         <svg class="join pop-in" viewBox="0 0 14 10"><path d="M0 5 H12 M8 1 L12 5 L8 9" /></svg>
-        <span class="node node--hit pop-in"><span class="long">Automated checks</span><span class="short">Checks</span></span>
+        <span class="node node--hit pop-in">CI/CD pipeline</span>
         <svg class="join pop-in" viewBox="0 0 14 10"><path d="M0 5 H12 M8 1 L12 5 L8 9" /></svg>
-        <span class="node pop-in">Release</span>
+        <span class="node pop-in"><span class="long">Deployment</span><span class="short">Deploy</span></span>
       </div>
       <figcaption>Releases brought in-house.</figcaption>
     </figure>
@@ -151,8 +134,6 @@ const { id } = Astro.props;
   }
   .line,
   .line path,
-  .ground,
-  .ghost,
   .join path {
     fill: none;
     stroke: currentColor;
@@ -170,26 +151,13 @@ const { id } = Astro.props;
     stroke-linejoin: round;
     opacity: 0.55;
   }
-  .ground {
-    stroke-dasharray: 3 4;
-    opacity: 0.4;
-  }
-  /* Where the barrier started: shut, so the open one reads as a change without watching it move. */
-  .ghost {
-    stroke-dasharray: 3 3;
-    opacity: 0.45;
-  }
   .card {
     fill: var(--paper);
     stroke: currentColor;
     stroke-width: 1.4;
   }
-  .ink {
-    fill: currentColor;
-  }
   .accent,
-  .pop,
-  .stripes {
+  .pop {
     fill: var(--accent);
   }
   /* The two edits to one entry: coral from one device, sea-green from the other. */
@@ -340,12 +308,6 @@ const { id } = Astro.props;
   .merged--b {
     transition-delay: 1.25s;
   }
-  .arm {
-    transform-box: view-box;
-    transform-origin: 23px 56px;
-    transform: rotate(-26deg);
-    transition: transform 1.2s var(--ease, ease-out) 0.2s;
-  }
   .pop-in {
     transition:
       opacity 0.5s ease,
@@ -369,9 +331,6 @@ const { id } = Astro.props;
   }
   :global(.ride.is-live .stop:not(.is-reached)) .merged {
     opacity: 0;
-  }
-  :global(.ride.is-live .stop:not(.is-reached)) .arm {
-    transform: none;
   }
   :global(.ride.is-live .stop:not(.is-reached)) .pop-in {
     opacity: 0;

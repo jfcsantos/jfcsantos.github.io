@@ -1,11 +1,16 @@
 // All copy, links and placeholders for the site live here.
 // Anything in [SQUARE BRACKETS] is a placeholder that still needs real content.
 
+/** The year I started working as a software engineer. */
+export const careerStart = 2013;
+/** Whole years since then, as of the build. */
+export const careerYears = new Date().getFullYear() - careerStart;
+
 export const site = {
   name: 'João Santos',
   role: 'Senior Product Engineer',
   /** The hero's supporting lines, in the order they are read; also the base of the page description. */
-  lede: '13 years building products, leading engineering teams and launching my own.',
+  lede: `${careerYears} years building software, leading engineering teams and launching my own products.`,
   past: 'Previously at Automattic (Tumblr, Day One), Carlsberg and Bynder.',
   status: 'Open to work · Lisbon / Remote',
   email: 'hello@joaofsantos.com',
@@ -21,10 +26,10 @@ export const selectedWork = ['tumblr', 'maio-labs', 'carlsberg-crm', 'day-one-jo
 /** "A little more about me", near the end of the home page. */
 export const about = [
   'I live near Lisbon with my family. Becoming a dad is what led me to build Offline Rituals.',
-  "When I'm away from my desk, there's a good chance I'm out on my bike. You may have guessed that already."
+  "When I'm away from my desk, there's a good chance I'm out on my bike."
 ];
 
-/** "Get in touch.": the contact section on the home page and the contact page. */
+/** "Get in touch.": the contact section at the end of the home page. */
 export const contact = [
   "I'm open to Senior and Staff Product Engineer roles, permanent or contract.",
   'Based in Lisbon, working remotely across European time zones.'

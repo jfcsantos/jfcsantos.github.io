@@ -1,11 +1,12 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 
 import Post from '@/layouts/Post.astro';
+import { getPosts } from '@/lib/drafts';
 
 export const getStaticPaths = (async () => {
-  const posts = (await getCollection('posts')).sort((a, b) => a.data.order - b.data.order);
+  const posts = await getPosts();
   return posts.map((post, index) => ({
     params: { slug: post.id },
     props: { post, next: posts.length > 1 ? posts[(index + 1) % posts.length] : null }

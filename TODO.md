@@ -15,9 +15,14 @@ The home page cannot be hidden from search engines. Its introduction, project co
       Claude Code and GitHub Codex (Day One)
 - [ ] Day One: confirm the AI-assisted development line on `/work/`, and which tools were used when (the role ended in
       April 2025)
-- [ ] Carlsberg: confirm "hiring, mentoring, performance reviews and career development" matches what you were
-      responsible for
-- [ ] Maio Labs: confirm what the delivery environment (AWS ECS Fargate, Terraform) was built by you or by colleagues
+- [ ] Carlsberg: confirm "hiring, mentoring and performance development" for the five engineers matches what you
+      were responsible for. The promotion from Senior Frontend Engineer to Tech Lead has no date on the site
+- [ ] Carlsberg: the release drawing on the home page says "Development → Vendor release → Deployment" before and
+      "Development → CI/CD pipeline → Deployment" after. Confirm "Deployment" is the right last step, and that the
+      vendors handled the release itself
+- [ ] Bynder: confirm Frontend Chapter Lead was a promotion in 2018 (the site says so) and not concurrent with the
+      Senior Frontend Engineer role
+- [x] Maio Labs: TypeScript confirmed; the delivery environment was built by colleagues, so AWS and Terraform are off the entry
 - [ ] Case studies: nothing links to them while they are `draft: true`. Finish them one at a time; removing
       `draft: true` from an entry brings back its "View case study" links on the home page and `/work/` and adds it
       to the sitemap
@@ -25,10 +30,10 @@ The home page cannot be hidden from search engines. Its introduction, project co
 ## Go live (only after "Must fix before merging" is done)
 
 The new site already runs on the Cloudflare Worker `joaofsantos` at
-https://joaofsantos.jfs-csantos.workers.dev, built from `redesign/atlantic-rooms`. `joaofsantos.com` still serves
+https://joaofsantos.jfs-csantos.workers.dev. `joaofsantos.com` still serves
 the old GitHub Pages site until these steps are done, in this order:
 
-- [ ] Merge `redesign/atlantic-rooms` into `master`
+- [x] Merge `redesign/ride` into `master`
 - [ ] Cloudflare dashboard → Worker `joaofsantos` → Settings → Build: set the production branch to `master`, turn on
       builds for non-production branches with the preview command `npx wrangler preview`, then rebuild `master`
 - [ ] Settings → Domains & Routes → Add → Custom domain `joaofsantos.com`, accepting the replacement of the existing
@@ -113,7 +118,8 @@ For both: remove `draft: true` from the post's frontmatter when done. More posts
 
 Already in place: a static, fully rendered page for every route; a unique title, description and canonical URL
 per page; Open Graph tags; `Person`, `WebSite`, `TechArticle` and breadcrumb structured data; `sitemap.xml`;
-a `robots.txt` that welcomes search and AI crawlers by name; and `llms.txt`.
+a `robots.txt` that welcomes search and AI crawlers by name; `llms.txt` generated from the site's data; drafts left
+out of the production build; and `npm run check:seo` to catch regressions.
 
 Still to do, and only you can do these:
 
@@ -121,7 +127,6 @@ Still to do, and only you can do these:
 - [ ] Do the same in Bing Webmaster Tools
 - [ ] Link to `https://joaofsantos.com` from your LinkedIn and GitHub profiles, using the same name everywhere
 - [ ] Publish the case studies and posts. Real, specific writing is what gets a site cited; the technical setup only makes it readable.
-- [ ] When a post is published, add `datePublished` and `dateModified` to `articleSchema` in `src/lib/seo.ts`
-- [ ] Keep `public/llms.txt` in step with the pages that exist
+- [ ] When a post is published, give it `published` (and later `updated`) dates in its frontmatter
 
 None of this guarantees a ranking or a citation. It removes the technical reasons you would be left out.

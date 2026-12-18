@@ -149,7 +149,11 @@ if (!robots) fail('robots.txt', 'missing');
 if (!robots.includes(`Sitemap: ${ORIGIN}/sitemap.xml`)) fail('robots.txt', 'does not point at the sitemap');
 if (/^Disallow:\s*\/\s*$/m.test(robots)) fail('robots.txt', 'disallows the whole site for some crawler');
 const og = readFileSync(join(DIST, 'og.png'));
-if (og.readUInt32BE(16) !== 1200 || og.readUInt32BE(20) !== 630) fail('og.png', `is ${og.readUInt32BE(16)} × ${og.readUInt32BE(20)}, not 1200 × 630`);
+const [ogWidth, ogHeight] = [og.readUInt32BE(16), og.readUInt32BE(20)];
+const home = pages.get('/') ?? '';
+const declared = ['og:image:width', 'og:image:height'].map((key) => Number(attr(metas(home, 'property', key)[0] ?? '', 'content')));
+if (ogWidth !== declared[0] || ogHeight !== declared[1]) fail('og.png', `is ${ogWidth} × ${ogHeight}, but the pages declare ${declared[0]} × ${declared[1]}`);
+if (ogWidth < 1200 || Math.abs(ogWidth / ogHeight - 1200 / 630) > 0.01) fail('og.png', `is ${ogWidth} × ${ogHeight}; link previews want 1.91:1, at least 1200 wide`);
 
 if (problems.length) {
   console.error(`SEO check: ${problems.length} problem(s)\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);

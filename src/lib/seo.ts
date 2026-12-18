@@ -21,8 +21,8 @@ export const pages = {
 /** Title for any other page: its own name, then mine. */
 export const pageTitle = (name: string) => `${name} | ${site.name}`;
 
-/** 1200 × 630, for link previews. */
-export const shareImage = { path: '/og.png', width: 1200, height: 630, alt: `${site.name}, ${site.role}` };
+/** The 1.91:1 link-preview card, rendered at twice 1200 × 630 so it stays sharp on high-density screens. */
+export const shareImage = { path: '/og.png', width: 2400, height: 1260, alt: `${site.name}, ${site.role}` };
 
 const language = 'en-GB';
 

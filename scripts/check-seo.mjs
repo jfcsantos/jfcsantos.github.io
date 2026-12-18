@@ -148,6 +148,8 @@ const robots = existsSync(join(DIST, 'robots.txt')) ? readFileSync(join(DIST, 'r
 if (!robots) fail('robots.txt', 'missing');
 if (!robots.includes(`Sitemap: ${ORIGIN}/sitemap.xml`)) fail('robots.txt', 'does not point at the sitemap');
 if (/^Disallow:\s*\/\s*$/m.test(robots)) fail('robots.txt', 'disallows the whole site for some crawler');
+const headersFile = readFileSync(join(DIST, '_headers'), 'utf8');
+if (!/^\/\*\.txt\s*\n\s+Content-Type: text\/plain; charset=utf-8/m.test(headersFile)) fail('_headers', 'no UTF-8 Content-Type for .txt files (llms.txt has non-ASCII text)');
 const og = readFileSync(join(DIST, 'og.png'));
 const [ogWidth, ogHeight] = [og.readUInt32BE(16), og.readUInt32BE(20)];
 const home = pages.get('/') ?? '';

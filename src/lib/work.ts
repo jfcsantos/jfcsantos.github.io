@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { imageMetadata } from 'astro/assets/utils';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { selectedWork } from '@/content/data';
@@ -18,6 +18,27 @@ export function imageSize(path: string) {
     sizes.set(path, size);
   }
   return size;
+}
+
+/** Smaller copies of a screenshot, saved next to it as `<name>-<width>.webp` (e.g. `tumblr-login-wall-640.webp`). */
+const VARIANT_WIDTHS = [640, 1200];
+
+/**
+ * A `srcset` for a screenshot under /public: its smaller copies that exist, then the original. Browsers then fetch
+ * and decode a picture the size it is shown, not the full capture.
+ */
+export async function imageSrcset(path: string) {
+  const { width } = await imageSize(path);
+  const variants = await Promise.all(
+    VARIANT_WIDTHS.filter((w) => w < width).map(async (w) => {
+      const variant = path.replace(/\.webp$/, `-${w}.webp`);
+      return access(`public${variant}`).then(
+        () => `${variant} ${w}w`,
+        () => null
+      );
+    })
+  );
+  return [...variants.filter(Boolean), `${path} ${width}w`].join(', ');
 }
 
 const monthNames = [

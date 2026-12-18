@@ -13,10 +13,11 @@ import RouteDiagram from '@/components/RouteDiagram.astro';
 import { about, contact, site, social } from '@/content/data';
 import Base from '@/layouts/Base.astro';
 import { pages, selectedWorkSchema, webPage } from '@/lib/seo';
-import { entryLabel, entryName, getSelectedWork, imageSize, isPublished, workPath } from '@/lib/work';
+import { entryLabel, entryName, getSelectedWork, imageSize, imageSrcset, isPublished, workPath } from '@/lib/work';
 
 const selected = await getSelectedWork();
 const shotSizes = await Promise.all(selected.map(({ data }) => (data.image ? imageSize(data.image) : undefined)));
+const shotSrcsets = await Promise.all(selected.map(({ data }) => (data.image ? imageSrcset(data.image) : undefined)));
 // The last two projects, and everything after them, are ridden after dark.
 const nightFrom = selected.length - 2;
 // The first two projects lead: more room around them.
@@ -177,6 +178,8 @@ const codaSide = selected.length % 2 === 0 ? 'right' : 'left';
                       ) : null}
                       <img
                         src={data.image}
+                        srcset={shotSrcsets[index]}
+                        sizes="(min-width: 1100px) 40vw, (min-width: 760px) 63vw, calc(100vw - 88px)"
                         alt={data.imageAlt ?? `${name} screenshot`}
                         width={shotSizes[index]?.width}
                         height={shotSizes[index]?.height}

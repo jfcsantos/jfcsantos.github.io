@@ -1,6 +1,11 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Workers static assets serves .txt as plain `text/plain`, which browsers read as Latin-1: "João" in llms.txt came out
+# as "JoÃ£o". The endpoints' own headers do not survive a static build.
+/*.txt
+  Content-Type: text/plain; charset=utf-8
+
 # Preview and workers.dev copies of the site stay out of search results; only joaofsantos.com is indexed.
 # Matches joaofsantos.<subdomain>.workers.dev and every <version>-joaofsantos.<subdomain>.workers.dev preview URL.
 https://:worker.:subdomain.workers.dev/*

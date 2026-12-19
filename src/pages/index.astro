@@ -383,10 +383,15 @@ const codaSide = selected.length % 2 === 0 ? 'right' : 'left';
   .ride.is-2d .rider {
     display: block;
   }
+  /* Positioned by the road script: until it runs (and without JS, where there is no road) it would sit top left. */
   .finish {
+    display: none;
     z-index: 2;
     width: 96px;
     height: 56px;
+  }
+  .ride.is-live .finish {
+    display: block;
   }
   .mailbox__letter {
     transform: translate(4px, 12px);
